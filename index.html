@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silver Lights Village | 銀光里</title>
+<meta name="description" content="A community care game: you have a tiny team, six elders and twelve weeks. Light up every window in a rural Hualien village.">
+<style>
+:root{
+  --paper:#fbf5ea; --card:#fffdf8; --ink:#3b2f2a; --mute:#8a7a6e; --line:#eadfcd;
+  --amber:#f2a541; --amber2:#ffd27a; --teal:#2a9d8f; --rose:#e76f51; --plum:#7a5c99;
+  --h:#e76f51; --c:#7a5c99; --d:#2a9d8f;
+  font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto;padding:18px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--amber),var(--rose));display:grid;place-items:center;font-size:1.7rem;box-shadow:0 6px 18px #f2a54155}
+.brand{flex:1;min-width:250px}
+.brand h1{margin:0;font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.15}
+.brand p{margin:3px 0 0;color:var(--mute);font-size:.92rem}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.ghost:hover{border-color:var(--amber)}
+.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.panel h2{margin:0 0 10px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sticky{position:sticky;top:12px}
+@media(max-width:980px){.sticky{position:static}}
+#scene{width:100%;height:auto;display:block;border-radius:14px}
+#scene .house{cursor:pointer}
+.weekrow{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;gap:10px;flex-wrap:wrap}
+.week{font-size:1.6rem;font-weight:800}
+.dots{display:flex;gap:4px;flex:1;min-width:160px}
+.dots i{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.dots i.done{background:var(--amber)} .dots i.now{background:var(--rose)}
+.meter{display:flex;align-items:center;gap:10px;font-size:.9rem}
+.meter .bar{flex:1;height:12px;border-radius:8px;background:#f1e7d6;overflow:hidden}
+.meter .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--rose));transition:width .5s}
+.res{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.res span{background:#fff6e6;border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:700;font-size:.9rem}
+.res span.zero{opacity:.45}
+.elders{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.elder{border:2px solid var(--line);border-radius:18px;padding:12px;background:#fffaf2;transition:border-color .2s,box-shadow .2s}
+.elder.flash{border-color:var(--amber);box-shadow:0 0 0 4px #f2a54133}
+.elder.crisis{border-color:var(--rose)}
+.ehead{display:flex;gap:10px;align-items:center}
+.ehead .face{font-size:2rem;line-height:1}
+.ehead h3{margin:0;font-size:1rem}
+.ehead small{color:var(--mute)}
+.ehead .mood{margin-left:auto;font-size:1.3rem}
+.story{font-size:.8rem;color:var(--mute);margin:6px 0 8px;min-height:2.4em}
+.need{display:grid;grid-template-columns:22px 1fr 30px;gap:6px;align-items:center;font-size:.8rem;margin:3px 0}
+.need .bar{height:9px;border-radius:6px;background:#f1e7d6;overflow:hidden;position:relative}
+.need .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .5s}
+.need .bar i.ghost{opacity:.3}
+.need b{text-align:right;font-variant-numeric:tabular-nums}
+.need.low b{color:var(--rose)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.act{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-size:.78rem;text-align:left;display:flex;justify-content:space-between;gap:6px}
+.act[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.tag{display:inline-block;font-size:.68rem;background:#efe4f7;color:var(--plum);border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:700}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.up{border:1.5px dashed #d9c9ae;border-radius:14px;padding:9px;background:var(--card);text-align:left}
+.up h4{margin:0;font-size:.88rem;display:flex;justify-content:space-between;gap:6px}
+.up p{margin:3px 0 0;font-size:.74rem;color:var(--mute)}
+.up.owned{border-style:solid;border-color:var(--teal);background:#eaf6f3;cursor:default}
+.up:disabled:not(.owned){opacity:.45;cursor:not-allowed}
+.endbar{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.primary{background:linear-gradient(135deg,var(--amber),var(--rose));border:0;border-radius:14px;padding:12px 20px;font-weight:800;color:#fff;box-shadow:0 6px 16px #e76f5144}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:.82rem;color:var(--mute)}
+#log{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto;font-size:.84rem}
+.entry{background:#fff6e6;border-left:4px solid var(--amber);border-radius:8px;padding:6px 10px}
+.entry.bad{border-color:var(--rose);background:#fdeee9}
+.entry.good{border-color:var(--teal);background:#eaf6f3}
+.entry em{font-style:normal;color:var(--mute);font-size:.72rem;display:block}
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:980px){.learn{grid-template-columns:1fr}}
+.learn ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--mute)}
+.learn li{margin:5px 0}.learn b{color:var(--ink)}
+footer{text-align:center;color:var(--mute);font-size:.78rem;margin:22px 0 8px}
+footer a{color:var(--teal)}
+.modal{position:fixed;inset:0;background:#3b2f2acc;display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.dialog{background:var(--card);border-radius:22px;max-width:700px;width:100%;max-height:92vh;overflow:auto;padding:22px;animation:pop .25s ease-out}
+.dialog h2{margin:0 0 6px}
+.big{font-size:3rem;line-height:1}
+.mtop{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.fates{display:grid;gap:6px;margin:10px 0}
+.fates div{background:#fff6e6;border-radius:10px;padding:7px 10px;font-size:.86rem}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.wishbox{margin:8px 0 2px;background:#fff3cf;border:1.5px solid var(--amber);border-radius:10px;padding:6px 9px;font-size:.8rem;display:flex;justify-content:space-between;gap:8px}
+.wishbox b{white-space:nowrap}
+.wishbox.urgent{border-color:var(--rose);background:#fdeee9}
+.act.wish{border-color:var(--amber);box-shadow:0 0 0 2px #f2a54155}
+.act.wish[aria-pressed="true"]{border-color:var(--teal)}
+.entry.wish{border-color:#e9b400;background:#fff6d6}
+.forecast{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.86rem}
+.forecast span{background:#f1ecfb;border:1px solid #ddd0ef;border-radius:12px;padding:5px 10px}
+.forecast .cold{background:#e8f3f8;border-color:#c9e1ec}
+.choices{display:grid;gap:8px;margin-top:12px}
+.choice{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600}
+.choice:hover:not(:disabled){border-color:var(--amber);background:#fff6e6}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.delta{font-weight:800;font-size:11px;paint-order:stroke;stroke:#3b2f2a;stroke-width:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🏮</div>
+    <div class="brand">
+      <h1 data-i="title"></h1>
+      <p data-i="subtitle"></p>
+    </div>
+    <div class="hbtns">
+      <button class="ghost" id="langBtn"></button>
+      <button class="ghost" id="howBtn" data-i="how"></button>
+      <button class="ghost" id="restartBtn" data-i="restart"></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel sticky" aria-label="Village view">
+      <h2><span data-i="villageTitle"></span><span id="litCount"></span></h2>
+      <svg id="scene" viewBox="0 0 600 380" role="img" aria-labelledby="sceneDesc">
+        <desc id="sceneDesc">An evening view of a small village in Hualien's East Rift Valley. Each house belongs to an elder; its window glows brighter the better they are doing.</desc>
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3b6e"/><stop offset=".6" stop-color="#c76b6b"/><stop offset="1" stop-color="#f2b880"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="600" height="380" fill="url(#sky)"/>
+        <g id="stars" fill="#fff"></g>
+        <circle cx="510" cy="58" r="20" fill="#fff4d6" opacity=".9"/>
+        <path d="M0 150 L60 90 L120 130 L190 70 L260 125 L330 85 L400 135 L470 95 L540 130 L600 105 L600 200 L0 200Z" fill="#4b4a6e"/>
+        <path d="M0 185 Q150 150 300 175 T600 170 L600 380 L0 380Z" fill="#6f8f5b"/>
+        <path d="M0 250 Q200 225 330 260 T600 245 L600 380 L0 380Z" fill="#82a464"/>
+        <path d="M-10 330 Q160 300 300 318 T610 300" stroke="#7fb7c9" stroke-width="12" fill="none" opacity=".8"/>
+        <path id="road" d="M20 290 Q160 260 300 270 T580 230" stroke="#d8c3a0" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <g id="paths"></g>
+        <g id="center"></g>
+        <g id="clinic" transform="translate(520 190)"><rect x="0" y="0" width="54" height="36" fill="#f3efe6"/><polygon points="-4,0 27,-16 58,0" fill="#b0473a"/><rect x="20" y="10" width="14" height="4" fill="#e63946"/><rect x="25" y="5" width="4" height="14" fill="#e63946"/></g>
+        <g id="houses"></g>
+        <g id="van" transform="translate(70 270)"><rect x="0" y="-14" width="34" height="16" rx="4" fill="#fff"/><rect x="22" y="-11" width="9" height="6" fill="#9ad0e0"/><circle cx="8" cy="3" r="4" fill="#333"/><circle cx="26" cy="3" r="4" fill="#333"/><text x="6" y="-3" font-size="7" fill="#2a9d8f" font-weight="700">CARE</text></g>
+      </svg>
+      <div class="weekrow">
+        <div class="week" id="weekTxt"></div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+      <div class="meter"><span data-i="villageWell"></span><div class="bar"><i id="wellBar"></i></div><b id="wellNum"></b></div>
+      <div class="forecast" id="forecast"></div>
+      <h2 style="margin-top:14px"><span data-i="logTitle"></span></h2>
+      <div id="log" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Care planning">
+      <h2><span data-i="teamTitle"></span></h2>
+      <div class="res" id="res"></div>
+      <div class="elders" id="elders"></div>
+      <h2 style="margin-top:18px"><span data-i="upTitle"></span><span id="budgetTxt"></span></h2>
+      <div class="ups" id="ups"></div>
+      <div class="endbar">
+        <button class="primary" id="endWeek"></button>
+        <span class="hint" id="endHint"></span>
+      </div>
+    </section>
+  </div>
+
+  <div class="learn">
+    <section class="panel"><h2><span data-i="whyTitle"></span></h2><ul id="whyList"></ul></section>
+    <section class="panel"><h2><span data-i="doTitle"></span></h2><ul id="doList"></ul></section>
+  </div>
+
+  <footer><span data-i="footer"></span> <a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">TCU BMD P101</a></footer>
+</div>
+
+<div class="modal" id="modal" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let lang = localStorage.getItem('silver-lang') || 'en';
+
+/* ================= TEXT ================= */
+const T = {
+  title:{en:'Silver Lights Village · 銀光里',zh:'銀光里 · Silver Lights Village'},
+  subtitle:{en:'Six elders. One tiny care team. Twelve weeks. Can you light up every window in this East Rift Valley village?',zh:'六位長輩、一支小小的照顧團隊、十二週。你能點亮花東縱谷這座小村的每一扇窗嗎？'},
+  how:{en:'How to play',zh:'玩法說明'}, restart:{en:'Restart',zh:'重新開始'},
+  villageTitle:{en:'The village at dusk',zh:'黃昏的村落'},
+  villageWell:{en:'Village wellbeing',zh:'村落幸福度'},
+  logTitle:{en:'Care diary',zh:'照顧日誌'},
+  teamTitle:{en:'This week\'s team: assign each person',zh:'本週人力：安排每一位成員'},
+  upTitle:{en:'Build community programs',zh:'建立社區方案'},
+  whyTitle:{en:'The real problem',zh:'真實的問題'}, doTitle:{en:'How students can help',zh:'學生可以怎麼幫忙'},
+  footer:{en:'Original student project for the P101 course, inspired by the decision-simulation projects in',zh:'P101 課程原創學生作品，靈感來自作品集中的決策模擬專案：'},
+  week:{en:'Week',zh:'第'}, weekSuf:{en:'',zh:'週'},
+  nurse:{en:'Nurse',zh:'護理師'}, vol:{en:'Volunteers',zh:'志工'}, van:{en:'Van trips',zh:'接送車次'}, money:{en:'Budget',zh:'經費'},
+  h:{en:'Health',zh:'健康'}, c:{en:'Connection',zh:'陪伴'}, d:{en:'Daily living',zh:'生活起居'},
+  visit:{en:'Home visit',zh:'到府關懷'}, meal:{en:'Meal delivery',zh:'送餐'}, check:{en:'Nurse check',zh:'護理訪視'}, ride:{en:'Clinic ride',zh:'就醫接送'},
+  homebound:{en:'homebound',zh:'行動不便'}, volunteerTag:{en:'volunteer!',zh:'志工！'},
+  lit:{en:'{n}/6 windows bright',zh:'{n}/6 扇窗明亮'},
+  endWeek:{en:'End week ▶',zh:'結束本週 ▶'},
+  endHint:{en:'Needs drop every week. Unused people are wasted.',zh:'需求每週都會下降，沒安排的人力就浪費了。'},
+  unused:{en:'{n} team members still free this week.',zh:'本週還有 {n} 位人力沒安排。'},
+  owned:{en:'Running',zh:'運作中'},
+  emergency:{en:'🚑 Emergency: {name} ({need} hit zero). Hospital costs 15 budget.',zh:'🚑 緊急狀況：{name}（{need}歸零），醫療支出 15 經費。'},
+  panayJoins:{en:'🌟 Panay feels useful again and joins your team as a volunteer! (+1 volunteer)',zh:'🌟 Panay 重新找到自己的價值，加入團隊成為志工！（志工 +1）'},
+  grant:{en:'💰 Weekly community grant +15',zh:'💰 每週社區補助 +15'},
+  start:{en:'Your first week as the village care coordinator. Six elders live along the valley road. Each needs something different.',zh:'你擔任村落照顧協調員的第一週。六位長輩住在縱谷路旁，每個人的需要都不同。'},
+  continue:{en:'Continue',zh:'繼續'}, letsGo:{en:'Start caring',zh:'開始照顧'},
+  forecast:{en:'This weekend',zh:'本週末'}, decide:{en:'you\'ll have to decide',zh:'需要你做決定'},
+  colder:{en:'❄️ Winter: needs drop {n}% faster',zh:'❄️ 入冬：需求下降加快 {n}%'},
+  wish:{en:'Wish',zh:'心願'}, wishLeft:{en:'{n} wk left',zh:'剩 {n} 週'}, lastWeek:{en:'last week!',zh:'最後一週！'},
+  newWish:{en:'⭐ New wish from <b>{name}</b>: {txt}',zh:'⭐ <b>{name}</b>的新心願：{txt}'},
+  wishDone:{en:'⭐ Wish granted for <b>{name}</b>! 💬 +10, and grateful neighbors chipped in 💰+8.',zh:'⭐ 完成<b>{name}</b>的心願！💬 +10，感激的鄰居捐了 💰+8。'},
+  wishFail:{en:'💔 <b>{name}</b> waited all week, but nobody came. 💬 -15.',zh:'💔 <b>{name}</b>等了一整週，卻沒有人來。💬 -15。'},
+  wishes:{en:'Wishes granted',zh:'完成心願'}, yourCall:{en:'Your call',zh:'由你決定'},
+  howBody:{en:`<p>You coordinate care in a small rural village. Every week you have a few <b>nurse visits</b>, <b>volunteers</b>, and <b>van trips</b>.</p>
+<ul><li>Each elder has three needs: <b>❤️ Health</b>, <b>💬 Connection</b> and <b>🍱 Daily living</b>. They drop every week, at different speeds for different people.</li>
+<li>Click an action on an elder's card to assign someone. The pale bar previews the result.</li>
+<li>Spend <b>budget</b> on community programs. They help every week from then on.</li>
+<li>If any need hits <b>zero</b>, the elder has an emergency. Try to prevent every one.</li>
+<li>⭐ Elders make <b>wishes</b>. Assign the right action before time runs out for a big bonus, or they'll feel forgotten.</li>
+<li>Check the <b>forecast</b>: you can see what's coming this weekend. Some events make <b>you choose</b>, and every choice has a cost.</li>
+<li>❄️ Winter is coming: needs drop a little faster every week.</li>
+<li>Elders aren't only people to care for. Someone who feels connected may <b>start helping others</b>.</li></ul>
+<p>After 12 weeks, see how bright your village became.</p>`,
+   zh:`<p>你在一個鄉下小村負責協調照顧。每週你有少量的<b>護理訪視</b>、<b>志工</b>和<b>接送車次</b>。</p>
+<ul><li>每位長輩有三項需求：<b>❤️ 健康</b>、<b>💬 陪伴</b>、<b>🍱 生活起居</b>，每週都會下降，每個人下降速度不同。</li>
+<li>點長輩卡片上的行動來安排人力，淡色的條會預覽結果。</li>
+<li>用<b>經費</b>建立社區方案，之後每週都會持續幫忙。</li>
+<li>任何需求<b>歸零</b>就會發生緊急狀況，盡量避免！</li>
+<li>⭐ 長輩會許下<b>心願</b>，在期限內安排對的行動就有大獎勵，否則他們會覺得被遺忘。</li>
+<li>看看<b>預報</b>：你能預先知道週末會發生什麼。有些事件需要<b>你做選擇</b>，每個選擇都有代價。</li>
+<li>❄️ 冬天來了：需求每週都下降得更快一點。</li>
+<li>長輩不只是被照顧的人——感受到連結的人，也可能<b>開始幫助別人</b>。</li></ul>
+<p>12 週後，看看你的村落有多明亮。</p>`},
+  endTitleA:{en:'Every window is glowing.',zh:'每一扇窗都亮了。'},
+  endTitleB:{en:'The village is warmer than when you came.',zh:'村子比你剛來時溫暖多了。'},
+  endTitleC:{en:'You held on, but some windows went dark.',zh:'你撐住了，但有些窗暗了下來。'},
+  score:{en:'Score',zh:'分數'}, best:{en:'Best',zh:'最佳'}, emergencies:{en:'Emergencies',zh:'緊急狀況'},
+  journey:{en:'Village wellbeing over 12 weeks',zh:'12 週村落幸福度變化'},
+  fates:{en:'Where they are now',zh:'他們現在的樣子'},
+  lesson:{en:'Lesson',zh:'啟示'},
+  lessonA:{en:'Programs that connect people (shared meals, transport, volunteers) multiply a small team\'s impact. Community care scales; one-to-one visits alone do not.',zh:'能把人連結起來的方案（共餐、接送、志工）能放大小團隊的影響力。社區照顧可以擴大，只靠一對一訪視則不行。'},
+  lessonC:{en:'Rushing from crisis to crisis uses up every hour. Investing early in prevention, like pill boxes, home repairs and shared meals, is what breaks the cycle.',zh:'在危機之間疲於奔命會耗盡所有時間。及早投資預防（藥盒、居家修繕、共餐）才能打破循環。'},
+  playAgain:{en:'Play again',zh:'再玩一次'},
+  why:{en:[
+    '<b>Taiwan became a "super-aged society" in 2025</b>: more than 1 in 5 people are 65 or older.',
+    'Rural townships in <b>Hualien</b> are older than the national average, because many young people move to cities for work.',
+    '<b>Loneliness is a health risk</b>. Isolation is linked to depression, dementia and earlier death.',
+    'Taiwan\'s <b>Long-Term Care 2.0</b> and neighborhood <b>community care stations</b> offer shared meals (共餐), check-ins and activities, but they depend heavily on <b>volunteers</b>.',
+    'Transport is often the hidden barrier: no ride means missed clinic visits and missed community meals.'],
+   zh:[
+    '<b>台灣在 2025 年進入「超高齡社會」</b>：超過五分之一的人口為 65 歲以上。',
+    '<b>花蓮</b>鄉鎮的高齡化比全國平均更嚴重，因為許多年輕人到城市工作。',
+    '<b>孤獨是健康風險</b>：社會孤立與憂鬱、失智及提早死亡有關。',
+    '台灣的<b>長照 2.0</b>與<b>社區照顧關懷據點</b>提供共餐、關懷訪視與活動，但非常依賴<b>志工</b>。',
+    '交通常是隱形障礙：沒有接送，就錯過看診也錯過共餐。']},
+  do:{en:[
+    'Volunteer at a <b>community care station</b> near campus: serve lunch, lead exercise, or just chat.',
+    '<b>Call your grandparents</b> this week. Ten minutes counts.',
+    'Learn the stroke signs <b>F.A.S.T.</b>: Face drooping, Arm weakness, Speech difficulty, Time to call 119.',
+    'Teach an elder to <b>video-call</b> family or use a smartphone safely.',
+    'Use your business skills: <b>design a service</b>, like a shared ride app or meal-rescue program, for an aging village.'],
+   zh:[
+    '到學校附近的<b>社區照顧關懷據點</b>當志工：打菜、帶運動，或只是陪聊天。',
+    '這週<b>打電話給爺爺奶奶</b>，十分鐘也很有意義。',
+    '學會中風徵兆 <b>F.A.S.T.</b>：臉歪、手無力、說話不清，把握時間打 119。',
+    '教長輩<b>視訊</b>聯絡家人，或安全使用智慧型手機。',
+    '運用經管所學：為高齡村落<b>設計一項服務</b>（共乘接送、剩食共享……）。']},
+};
+const t = (k,v={}) => { let s=(T[k]||{})[lang]??k; for(const x in v) s=s.replaceAll('{'+x+'}',v[x]); return s; };
+
+/* ================= ELDERS (fictional characters) ================= */
+const ELDERS = [
+  {id:'lin', face:'👵', age:86, mobile:true, decay:{h:8,c:19,d:10}, start:{h:62,c:42,d:62}, x:95, y:215,
+   n:{en:'Grandma Lin',zh:'林阿嬤'}, s:{en:'Lives alone since her husband passed. Her son works in Taipei and calls on holidays.',zh:'先生過世後獨居，兒子在台北工作，只在過節時打電話。'},
+   wishes:[{a:'visit',en:'wants someone to teach her video calls so she can see her son.',zh:'想找人教她視訊，才能看到兒子。'},{a:'ride',en:'wants a ride into town to visit her husband\'s grave.',zh:'想搭車進城去先生的墓前看看。'}],
+   good:{en:'Lin now hosts tea for neighbors every Thursday and finally learned to video-call her son.',zh:'林阿嬤現在每週四請鄰居喝茶，也終於學會跟兒子視訊。'}},
+  {id:'kacaw', face:'👴', age:79, mobile:true, decay:{h:17,c:10,d:10}, start:{h:52,c:66,d:62}, x:200, y:245,
+   n:{en:'Kacaw',zh:'Kacaw 爺爺'}, s:{en:'Amis elder with diabetes. Loves singing at church, but forgets his medicine.',zh:'阿美族長輩，患有糖尿病。很愛在教會唱歌，卻常忘記吃藥。'},
+   wishes:[{a:'check',en:'is worried about a sore on his foot that won\'t heal.',zh:'腳上有個傷口一直好不了，很擔心。'},{a:'ride',en:'wants a lift to church choir practice.',zh:'想搭便車去教會練詩班。'}],
+   good:{en:'Kacaw\'s blood sugar is stable, and he leads the singing at the harvest festival again.',zh:'Kacaw 爺爺血糖穩定，又在豐年祭帶大家唱歌了。'}},
+  {id:'chen', face:'🧓', age:82, mobile:false, decay:{h:11,c:13,d:18}, start:{h:56,c:50,d:42}, x:300, y:300,
+   n:{en:'Uncle Chen',zh:'陳伯'}, s:{en:'Had a stroke last year and walks with a cane. Cooking and bathing are hard now.',zh:'去年中風，現在拄著拐杖走路，煮飯和洗澡都變得困難。'},
+   wishes:[{a:'meal',en:'is craving a hot bowl of beef noodles.',zh:'好想吃一碗熱騰騰的牛肉麵。'},{a:'check',en:'wants a nurse to see how his rehab exercises are going.',zh:'想請護理師看看他的復健進度。'}],
+   good:{en:'Chen walks to the corner shop by himself again, and the grab bars made all the difference.',zh:'陳伯又能自己走到巷口雜貨店了——扶手幫了大忙。'}},
+  {id:'mei', face:'👩‍🦳', age:74, mobile:true, decay:{h:12,c:16,d:13}, start:{h:56,c:45,d:56}, x:385, y:225,
+   n:{en:'Auntie Mei',zh:'美姨'}, s:{en:'Cares for her husband with dementia, day and night. She is exhausted but never asks for help.',zh:'日夜照顧失智的先生，累壞了卻從不開口求助。'},
+   wishes:[{a:'visit',en:'needs someone to sit with her husband so she can rest for two hours.',zh:'需要有人陪先生兩小時，讓她喘口氣。'},{a:'check',en:'thinks her husband\'s medication needs adjusting.',zh:'覺得先生的藥需要調整。'}],
+   good:{en:'With respite care, Mei sleeps through the night and joined the caregivers\' support circle.',zh:'有了喘息服務，美姨終於能好好睡一覺，也加入了照顧者支持團體。'}},
+  {id:'wang', face:'🧔‍♂️', age:91, mobile:false, decay:{h:16,c:12,d:14}, start:{h:46,c:56,d:50}, x:470, y:290,
+   n:{en:'Grandpa Wang',zh:'王爺爺'}, s:{en:'91 and frail. Has a sharp memory full of stories nobody has time to hear.',zh:'91 歲，身體虛弱，記憶卻很清晰，滿肚子故事卻沒人有空聽。'},
+   wishes:[{a:'visit',en:'has a story about 1950s Hualien he is dying to tell someone.',zh:'有個 1950 年代花蓮的故事，很想說給人聽。'},{a:'ride',en:'wants to see the Pacific Ocean one more time.',zh:'想再看一次太平洋。'}],
+   good:{en:'Students recorded Wang\'s life stories, and the village library now has his book.',zh:'學生們記錄了王爺爺的生命故事，村裡圖書館現在有了他的書。'}},
+  {id:'panay', face:'👩🏽‍🦳', age:71, mobile:true, decay:{h:6,c:18,d:7}, start:{h:72,c:34,d:70}, x:150, y:300,
+   n:{en:'Panay',zh:'Panay 阿姨'}, s:{en:'Recently widowed and healthy, but she stays home alone and has stopped going out.',zh:'最近喪偶，身體健康，卻整天待在家裡不再出門。'},
+   wishes:[{a:'visit',en:'is thinking about joining the church choir and needs a little courage.',zh:'在考慮加入教會詩班，需要一點勇氣。'},{a:'meal',en:'wants someone to show her how to cook for one.',zh:'想學怎麼煮一人份的飯菜。'}],
+   good:{en:'Panay became the village\'s favorite volunteer. Turns out she was never "just" someone to care for.',zh:'Panay 成了村裡最受歡迎的志工——原來她從來不只是「被照顧的人」。'}},
+];
+const E = Object.fromEntries(ELDERS.map(e=>[e.id,e]));
+const NEEDS = ['h','c','d'];
+const NEED_ICO = {h:'❤️',c:'💬',d:'🍱'};
+const NEED_COL = {h:'var(--h)',c:'var(--c)',d:'var(--d)'};
+
+/* ================= ACTIONS & PROGRAMS ================= */
+const ACTIONS = {
+  check:{res:'nurse', ico:'🩺', fx:{h:25}},
+  ride: {res:'van',   ico:'🚐', fx:{h:35,c:6}},
+  visit:{res:'vol',   ico:'☕', fx:{c:26}},
+  meal: {res:'vol',   ico:'🍱', fx:{d:30}},
+};
+const RES_ICO = {nurse:'🩺',vol:'🙋',van:'🚐'};
+const PROGRAMS = [
+  {id:'dining',  ico:'🍲', cost:55, n:{en:'Community lunch (共餐)',zh:'社區共餐'}, d:{en:'Elders who can walk get 💬+8 🍱+8 every week.',zh:'能走路的長輩每週 💬+8 🍱+8。'}},
+  {id:'shuttle', ico:'🚌', cost:60, n:{en:'Village shuttle',zh:'村落接駁車'}, d:{en:'+1 van trip a week, and homebound elders can come to lunch.',zh:'每週接送 +1，行動不便長輩也能參加共餐。'}},
+  {id:'students',ico:'🎓', cost:50, n:{en:'University volunteer club',zh:'大學志工社'}, d:{en:'Partner with campus. +2 volunteers every week.',zh:'與大學合作，每週志工 +2。'}},
+  {id:'phone',   ico:'📞', cost:30, n:{en:'Daily check-in calls',zh:'每日電話問安'}, d:{en:'Everyone gets 💬+4 every week.',zh:'所有人每週 💬+4。'}},
+  {id:'pills',   ico:'💊', cost:45, n:{en:'Smart pill boxes',zh:'智慧藥盒'}, d:{en:'Everyone\'s health drops 30% slower.',zh:'所有人健康下降速度減少 30%。'}},
+  {id:'respite', ico:'🛌', cost:30, n:{en:'Caregiver respite',zh:'照顧者喘息服務'}, d:{en:'Mei\'s needs drop half as fast.',zh:'美姨的需求下降速度減半。'}},
+  {id:'repair',  ico:'🔧', cost:40, n:{en:'Grab bars & home repairs',zh:'扶手與居家修繕'}, d:{en:'Falls hurt far less, and homebound elders get 🍱 decay -4.',zh:'跌倒傷害大幅降低，行動不便長輩 🍱 下降 -4。'}},
+];
+const PG = Object.fromEntries(PROGRAMS.map(p=>[p.id,p]));
+
+/* ================= EVENTS ================= */
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const EVENTS = [
+  {ico:'🤕', w:3, n:{en:'A fall at home',zh:'在家跌倒'}, run(){ const e=rnd(['chen','wang','lin','wang']); const dmg=S.ups.has('repair')?8:30; hit(e,'h',-dmg); return {en:`${E[e].n.en} slipped in the bathroom. ${S.ups.has('repair')?'The grab bar caught them: only bruises.':'Health -30.'}`, zh:`${E[e].n.zh}在浴室滑倒。${S.ups.has('repair')?'扶手撐住了，只有瘀青。':'健康 -30。'}`}; }},
+  {ico:'🤧', w:2, n:{en:'Flu season',zh:'流感季'}, run(){ ELDERS.forEach(e=>hit(e.id,'h',-8)); return {en:'Flu goes around the village. Everyone ❤️ -8.',zh:'流感在村裡傳開。所有人 ❤️ -8。'}; }},
+  {ico:'👨‍👩‍👧', w:2, n:{en:'Family visit',zh:'家人來訪'}, run(){ const e=rnd(ELDERS).id; hit(e,'c',22); return {en:`${E[e].n.en}'s grandchildren came home for the weekend! 💬 +22.`, zh:`${E[e].n.zh}的孫子孫女週末回來了！💬 +22。`}; }},
+  {ico:'🤒', w:2, n:{en:'Volunteer out sick',zh:'志工生病'}, run(){ S.mods.vol-=1; return {en:'One volunteer has the flu. One fewer volunteer next week.',zh:'一位志工得了流感，下週志工少一位。'}; }},
+  {ico:'🎁', w:2, n:{en:'Local donation',zh:'在地捐款'}, run(){ S.budget+=30; return {en:'The farmers\' association donated after the rice harvest. +30 budget.',zh:'農會在稻米收成後捐款。經費 +30。'}; }},
+  {ico:'🥵', w:1, n:{en:'Heatwave',zh:'熱浪'}, run(){ ELDERS.forEach(e=>{hit(e.id,'h',-6);hit(e.id,'d',-5)}); return {en:'Dangerous heat. Everyone ❤️ -6 🍱 -5.',zh:'危險高溫。所有人 ❤️ -6 🍱 -5。'}; }},
+  {ico:'🌤️', w:2, n:{en:'A calm week',zh:'平靜的一週'}, run(){ return {en:'Nothing unusual. The rice fields turn a little greener.',zh:'沒什麼特別的事，稻田又綠了一些。'}; }},
+  /* ---- dilemmas: the player chooses ---- */
+  {ico:'🌀', w:2, n:{en:'Typhoon warning',zh:'颱風警報'}, d:{en:'A typhoon will hit this weekend. Roads may flood and shops will close. How do you prepare?',zh:'颱風這個週末來襲，道路可能淹水、商店會歇業。你要怎麼準備？'}, choices:[
+    {cost:25, l:{en:'Stock emergency supplies in every home (💰-25)',zh:'幫每戶備好防颱物資（💰-25）'}, run(){ S.budget-=25; ELDERS.forEach(e=>hit(e.id,'d',-3)); return {en:'Every pantry was full when the power went out. Everyone 🍱 only -3.',zh:'停電時家家戶戶都有存糧。所有人 🍱 只 -3。'}; }},
+    {l:{en:'Ride it out',zh:'硬撐過去'}, run(){ ELDERS.forEach(e=>hit(e.id,'d',-14)); S.mods.van-=1; return {en:'Roads flooded and shops closed. Everyone 🍱 -14, and one fewer van trip next week.',zh:'道路淹水、商店歇業。所有人 🍱 -14，下週接送少一趟。'}; }}]},
+  {ico:'😭', w:2, when:()=>!S.ups.has('respite')&&S.week>=3, n:{en:'Mei\'s breaking point',zh:'美姨撐不住了'}, d:{en:'Mei calls you at midnight, crying. She hasn\'t slept properly in days.',zh:'美姨半夜打電話給你，哭個不停。她已經好幾天沒睡好了。'}, choices:[
+    {l:{en:'Send a volunteer to cover her nights (−1 volunteer next week)',zh:'派志工幫她顧晚上（下週志工 -1）'}, run(){ NEEDS.forEach(k=>hit('mei',k,15)); S.mods.vol-=1; return {en:'Mei slept nine hours straight. Mei: all needs +15.',zh:'美姨連睡了九個小時。美姨所有需求 +15。'}; }},
+    {l:{en:'Call her daughter in Taipei',zh:'打電話給她在台北的女兒'}, run(){ hit('mei','c',10); hit('mei','h',-8); return {en:'Her daughter promised to visit next month. Mei feels heard, but is still worn out. 💬 +10 ❤️ -8.',zh:'女兒答應下個月回來。美姨覺得被理解，但還是很累。💬 +10 ❤️ -8。'}; }}]},
+  {ico:'📞', w:2, n:{en:'Phone scam',zh:'電話詐騙'}, d:{en:'Someone called Grandma Lin pretending to be her son "in trouble", asking her to wire money.',zh:'有人打給林阿嬤，假裝是「出事」的兒子，要她匯錢。'}, choices:[
+    {l:{en:'Hold a scam-awareness tea for everyone (−1 volunteer next week)',zh:'為大家辦一場防詐茶會（下週志工 -1）'}, run(){ ELDERS.forEach(e=>hit(e.id,'c',5)); S.mods.vol-=1; return {en:'The elders swapped scam stories over tea and laughed a lot. Everyone 💬 +5.',zh:'長輩們邊喝茶邊分享詐騙經驗，笑成一團。所有人 💬 +5。'}; }},
+    {l:{en:'Just warn Lin by phone (risky)',zh:'打電話提醒林阿嬤就好（有風險）'}, run(){ if(Math.random()<.5) return {en:'Lin hung up on the scammer. Close call!',zh:'林阿嬤直接掛掉詐騙電話。好險！'}; hit('lin','d',-20); hit('lin','c',-10); return {en:'The scammer called back with a new story, and Lin wired her savings. 🍱 -20 💬 -10.',zh:'詐騙集團換了說法再打來，林阿嬤把積蓄匯出去了。🍱 -20 💬 -10。'}; }}]},
+  {ico:'🎓', w:2, n:{en:'Student weekend project',zh:'大學生週末服務'}, d:{en:'A university class offers one free weekend of help. What should they do?',zh:'一個大學班級願意來幫忙一個週末。要請他們做什麼？'}, choices:[
+    {l:{en:'Record Grandpa Wang\'s life stories (Wang 💬+30)',zh:'記錄王爺爺的生命故事（王爺爺 💬+30）'}, run(){ hit('wang','c',30); return {en:'Wang talked for six hours. The students cried twice. 💬 +30.',zh:'王爺爺講了六個小時，學生哭了兩次。💬 +30。'}; }},
+    {l:{en:'Clean and repair the homebound elders\' houses',zh:'幫行動不便長輩打掃修繕'}, run(){ ['chen','wang'].forEach(id=>{hit(id,'d',15);hit(id,'h',5);}); return {en:'Fresh paint, fixed doors, no more leaks. Chen & Wang 🍱 +15 ❤️ +5.',zh:'重新粉刷、修好門、不再漏水。陳伯和王爺爺 🍱 +15 ❤️ +5。'}; }},
+    {l:{en:'Run a charity bazaar (💰+35)',zh:'辦一場義賣（💰+35）'}, run(){ S.budget+=35; return {en:'The bazaar sold out of mochi by noon. +35 budget.',zh:'麻糬中午就賣光了。經費 +35。'}; }}]},
+  {ico:'🎉', w:1, n:{en:'Ilisin harvest festival',zh:'阿美族豐年祭'}, d:{en:'The Ilisin harvest festival is this weekend! Singing and dancing all night.',zh:'這週末是阿美族豐年祭！整晚唱歌跳舞。'}, choices:[
+    {l:{en:'Drive everyone there (−1 van trip next week)',zh:'開車載大家去（下週接送 -1）'}, run(){ ELDERS.forEach(e=>hit(e.id,'c',15)); S.mods.van-=1; return {en:'Even Grandpa Wang danced, a little. Everyone 💬 +15.',zh:'連王爺爺都跳了一下舞。所有人 💬 +15。'}; }},
+    {l:{en:'Let people go on their own',zh:'讓大家自己去'}, run(){ ELDERS.forEach(e=>hit(e.id,'c',e.mobile||S.ups.has('shuttle')?12:2)); return {en:'Those who could walk had a wonderful night. The homebound heard the music from home.',zh:'能走的人度過了美好的夜晚，行動不便的人只能在家聽著歌聲。'}; }}]},
+  {ico:'🏥', w:1, n:{en:'Clinic is short-staffed',zh:'衛生所人手不足'}, d:{en:'The township clinic asks to borrow one of your nurses next week.',zh:'鄉衛生所想跟你借一位護理師下週去支援。'}, choices:[
+    {l:{en:'Lend the nurse (💰+30, −1 nurse next week)',zh:'借出護理師（💰+30，下週護理師 -1）'}, run(){ S.budget+=30; S.mods.nurse-=1; return {en:'The clinic thanked you with a small grant. +30 budget, one fewer nurse next week.',zh:'衛生所撥了一筆小補助感謝你。經費 +30，下週護理師少一位。'}; }},
+    {l:{en:'Say no, your elders need her',zh:'婉拒，長輩們需要她'}, run(){ return {en:'The clinic understood. Your nurses stay in the village.',zh:'衛生所表示理解，護理師留在村裡。'}; }}]},
+];
+
+/* ================= STATE ================= */
+const WEEKS = 12;
+let S;
+const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+function hit(id,k,v){ S.n[id][k] = clamp(S.n[id][k]+v); }
+const well = id => Math.round(NEEDS.reduce((a,k)=>a+S.n[id][k],0)/3);
+const villageWell = () => Math.round(ELDERS.reduce((a,e)=>a+well(e.id),0)/ELDERS.length);
+
+function capacity(){
+  return {
+    nurse: 3 + S.mods.nurse,
+    vol: 4 + (S.ups.has('students')?2:0) + (S.panay?1:0) + S.mods.vol,
+    van: 1 + (S.ups.has('shuttle')?1:0) + S.mods.van,
+  };
+}
+function used(){
+  const u={nurse:0,vol:0,van:0};
+  for (const id in S.plan) for (const a of S.plan[id]) u[ACTIONS[a].res]++;
+  return u;
+}
+function newGame(){
+  S = {week:1, budget:40, n:{}, plan:{}, ups:new Set(), mods:{vol:0,van:0,nurse:0}, panay:false, emerg:0, log:[], hist:[], over:false, wishes:{}, granted:0, deltas:null, choosing:false};
+  ELDERS.forEach(e=>{S.n[e.id]={...e.start}; S.plan[e.id]=new Set();});
+  S.hist.push(villageWell());
+  log('', t('start'));
+  S.next = pickEvent(); spawnWish();
+  $('modal').hidden = true;
+  render();
+}
+function log(kind, html){ S.log.unshift({kind, html, w:S.week}); }
+const cold = () => 1 + (S.week-1)*0.05;
+const wishTxt = id => { const w=S.wishes[id]; return w ? E[id].wishes[w.i] : null; };
+function spawnWish(){
+  const free=ELDERS.filter(e=>!S.wishes[e.id]); if(!free.length) return;
+  const e=rnd(free), i=Math.floor(Math.random()*e.wishes.length);
+  S.wishes[e.id]={a:e.wishes[i].a, i, left:2};
+  log('wish', t('newWish',{name:e.n[lang], txt:e.wishes[i][lang]}));
+}
+
+/* preview of what an elder's needs will be after this week's plan (before events) */
+function project(id){
+  const e=E[id], v={...S.n[id]};
+  for (const a of S.plan[id]) for (const k in ACTIONS[a].fx) v[k]+=ACTIONS[a].fx[k];
+  passive(e, v);
+  const w=S.wishes[id]; if (w && S.plan[id].has(w.a)) v.c+=10;
+  const dec = decayFor(e);
+  NEEDS.forEach(k=>v[k]=clamp(v[k]-dec[k]));
+  return v;
+}
+function passive(e, v){
+  const atLunch = S.ups.has('dining') && (e.mobile || S.ups.has('shuttle'));
+  if (atLunch){ v.c+=8; v.d+=8; }
+  if (S.ups.has('phone')) v.c+=4;
+}
+function decayFor(e){
+  const d={...e.decay};
+  if (S.ups.has('pills')) d.h*=0.7;
+  if (e.id==='mei' && S.ups.has('respite')) NEEDS.forEach(k=>d[k]*=0.5);
+  if (!e.mobile && S.ups.has('repair')) d.d=Math.max(0,d.d-4);
+  if (e.id==='panay' && S.panay) NEEDS.forEach(k=>d[k]*=0.5);
+  NEEDS.forEach(k=>d[k]*=cold());
+  return d;
+}
+
+function endWeek(){
+  if (S.over || S.choosing) return;
+  const before = Object.fromEntries(ELDERS.map(e=>[e.id,well(e.id)]));
+  // 1. care + passive programs + wishes + decay
+  ELDERS.forEach(e=>{ S.n[e.id] = project(e.id); });
+  const acts = Object.values(S.plan).reduce((a,s)=>a+s.size,0);
+  log('good', lang==='en'?`✔ Your team made ${acts} care visits this week.`:`✔ 本週團隊完成 ${acts} 次照顧服務。`);
+  for (const id in S.wishes){
+    const w=S.wishes[id];
+    if (S.plan[id].has(w.a)){ S.budget+=8; S.granted++; delete S.wishes[id]; log('wish', t('wishDone',{name:E[id].n[lang]})); }
+    else if (--w.left<=0){ hit(id,'c',-15); delete S.wishes[id]; log('bad', t('wishFail',{name:E[id].n[lang]})); }
+  }
+  // 2. the forecast event arrives
+  S.mods = {vol:0,van:0,nurse:0};
+  const ev = S.next;
+  if (ev.choices){ S.choosing=true; render(); return showChoice(ev, before); }
+  finishWeek(ev, ev.run(), before);
+}
+function finishWeek(ev, msg, before){
+  S.choosing=false;
+  const evBad = ['🤕','🤧','🤒','🥵'].includes(ev.ico);
+  log(evBad?'bad':'', `${ev.ico} <b>${ev.n[lang]}</b>: ${msg[lang]}`);
+  // 3. emergencies
+  const emNow=[];
+  ELDERS.forEach(e=>NEEDS.forEach(k=>{
+    if (S.n[e.id][k] <= 0){ S.n[e.id][k]=25; S.emerg++; S.budget-=15; emNow.push(e.id);
+      log('bad', t('emergency',{name:e.n[lang], need:t(k)})); }
+  }));
+  // 4. Panay may join the team
+  if (!S.panay && S.n.panay.c>=70 && S.n.panay.h>=60){ S.panay=true; log('good', t('panayJoins')); }
+  // 5. next week
+  S.budget += 15; log('', t('grant'));
+  S.week++;
+  ELDERS.forEach(e=>S.plan[e.id]=new Set());
+  S.hist.push(villageWell());
+  S.deltas = Object.fromEntries(ELDERS.map(e=>[e.id, well(e.id)-before[e.id]]));
+  if (S.week > WEEKS){ S.over=true; S.week=WEEKS; render(); return showEnd(); }
+  S.next = pickEvent();
+  const nw=Object.keys(S.wishes).length;
+  if (nw===0 || (nw<2 && Math.random()<.4)) spawnWish();
+  render();
+  showEvent(ev, msg, emNow);
+}
+function pickEvent(){
+  const pool=EVENTS.filter(e=>!e.when||e.when()), tot=pool.reduce((a,e)=>a+e.w,0); let r=Math.random()*tot;
+  for (const e of pool){ if((r-=e.w)<0) return e; } return pool.at(-1);
+}
+
+/* ================= RENDER ================= */
+function render(){
+  document.documentElement.lang = lang==='zh'?'zh-Hant':'en';
+  document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=t(el.dataset.i));
+  $('langBtn').textContent = lang==='en'?'中文':'English';
+  $('weekTxt').textContent = lang==='en'?`Week ${S.week} / ${WEEKS}`:`第 ${S.week} 週 / ${WEEKS}`;
+  $('dots').innerHTML = Array.from({length:WEEKS},(_,i)=>`<i class="${i+1<S.week||S.over?'done':i+1===S.week?'now':''}"></i>`).join('');
+  const vw=villageWell(); $('wellBar').style.width=vw+'%'; $('wellNum').textContent=vw;
+  const cp=Math.round((cold()-1)*100);
+  $('forecast').innerHTML = (S.over?'':`<span>🔮 ${t('forecast')}: <b>${S.next.ico} ${S.next.n[lang]}</b>${S.next.choices?` · <i>${t('decide')}</i>`:''}</span>`) + (cp>0?`<span class="cold">${t('colder',{n:cp})}</span>`:'');
+  $('log').innerHTML = S.log.map(l=>`<div class="entry ${l.kind}"><em>${lang==='en'?'Week '+l.w:'第 '+l.w+' 週'}</em>${l.html}</div>`).join('');
+  $('whyList').innerHTML = T.why[lang].map(x=>`<li>${x}</li>`).join('');
+  $('doList').innerHTML = T.do[lang].map(x=>`<li>${x}</li>`).join('');
+  renderPlan(); drawScene();
+}
+function wishBox(e){
+  const w=S.wishes[e.id]; if(!w||S.over) return '';
+  const A=ACTIONS[w.a];
+  return `<div class="wishbox ${w.left<=1?'urgent':''}"><span>⭐ <b>${t('wish')}:</b> ${e.n[lang]} ${wishTxt(e.id)[lang]} → ${A.ico} ${t(w.a)}</span><b>${w.left<=1?t('lastWeek'):t('wishLeft',{n:w.left})}</b></div>`;
+}
+function renderPlan(){
+  const cap=capacity(), u=used();
+  $('res').innerHTML = ['nurse','vol','van'].map(r=>`<span class="${cap[r]-u[r]<=0?'zero':''}">${RES_ICO[r]} ${t(r)} ${Math.max(0,cap[r]-u[r])}/${cap[r]}</span>`).join('') + `<span>💰 ${t('money')} ${S.budget}</span>`;
+  $('elders').innerHTML = ELDERS.map(e=>{
+    const v=S.n[e.id], p=project(e.id), w=well(e.id);
+    const mood = w>=70?'😊':w>=50?'🙂':w>=30?'😐':'😟';
+    const low = NEEDS.some(k=>v[k]<20);
+    const needs = NEEDS.map(k=>`<div class="need ${v[k]<20?'low':''}"><span title="${t(k)}" aria-hidden="true">${NEED_ICO[k]}</span>
+      <div class="bar" role="meter" aria-label="${t(k)}" aria-valuenow="${v[k]}" aria-valuemin="0" aria-valuemax="100"><i class="ghost" style="width:${Math.max(p[k],v[k])}%;background:${NEED_COL[k]}"></i><i style="width:${Math.min(p[k],v[k])}%;background:${NEED_COL[k]}"></i></div>
+      <b>${v[k]}<span class="hint" style="font-weight:400"> → ${p[k]}</span></b></div>`).join('');
+    const acts = Object.entries(ACTIONS).map(([a,A])=>{
+      const on=S.plan[e.id].has(a), free=cap[A.res]-u[A.res]>0, wa=S.wishes[e.id]&&S.wishes[e.id].a===a;
+      const fx=Object.entries(A.fx).map(([k,x])=>`${NEED_ICO[k]}+${x}`).join(' ');
+      return `<button class="act ${wa?'wish':''}" data-e="${e.id}" data-a="${a}" aria-pressed="${on}" ${on||(free&&!S.over)?'':'disabled'}><span>${wa?'⭐':''}${A.ico} ${t(a)}</span><span>${fx}</span></button>`;
+    }).join('');
+    return `<article class="elder ${low?'crisis':''}" id="card-${e.id}">
+      <div class="ehead"><span class="face" aria-hidden="true">${e.face}</span><div><h3>${e.n[lang]}${!e.mobile?`<span class="tag">${t('homebound')}</span>`:''}${e.id==='panay'&&S.panay?`<span class="tag">${t('volunteerTag')}</span>`:''}</h3><small>${e.age} · ${t('h')}/${t('c')}/${t('d')}</small></div><span class="mood" aria-label="mood">${mood}</span></div>
+      <p class="story">${e.s[lang]}</p>${wishBox(e)}${needs}<div class="acts">${acts}</div></article>`;
+  }).join('');
+  $('budgetTxt').textContent = `💰 ${S.budget}`;
+  $('ups').innerHTML = PROGRAMS.map(p=>{
+    const own=S.ups.has(p.id);
+    return `<button class="up ${own?'owned':''}" data-p="${p.id}" ${own||p.cost>S.budget||S.over?'disabled':''} aria-label="${p.n[lang]} — ${p.cost}">
+      <h4><span>${p.ico} ${p.n[lang]}</span><span>${own?'✔ '+t('owned'):'💰'+p.cost}</span></h4><p>${p.d[lang]}</p></button>`;
+  }).join('');
+  const free = Object.values(cap).reduce((a,b)=>a+b,0) - Object.values(u).reduce((a,b)=>a+b,0);
+  $('endWeek').textContent = t('endWeek'); $('endWeek').disabled = S.over;
+  $('endHint').textContent = free>0 ? t('unused',{n:free}) : t('endHint');
+}
+const mix=(a,b,x)=>'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*Math.max(0,Math.min(1,x))).toString(16).padStart(2,'0')).join('');
+const STARS = Array.from({length:30},()=>[Math.random()*600, Math.random()*90, Math.random()*1.4+.4]);
+function drawScene(){
+  $('stars').innerHTML = STARS.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" opacity="${.3+r/3}"/>`).join('');
+  // community center
+  const cx=300, cy=205, dining=S.ups.has('dining');
+  $('center').innerHTML = `<rect x="${cx-34}" y="${cy-24}" width="68" height="34" fill="#f7e7c9"/><polygon points="${cx-40},${cy-24} ${cx},${cy-46} ${cx+40},${cy-24}" fill="#a0522d"/>
+    <rect x="${cx-8}" y="${cy-8}" width="16" height="18" fill="${dining?'#ffd27a':'#6b5a4a'}"/>${dining?`<circle cx="${cx}" cy="${cy-6}" r="44" fill="url(#glow)" opacity=".5"/>`:''}
+    <text x="${cx}" y="${cy+26}" font-size="10" fill="#fff" text-anchor="middle">${lang==='en'?'Community station':'關懷據點'}</text>`;
+  $('paths').innerHTML = dining ? ELDERS.filter(e=>e.mobile||S.ups.has('shuttle')).map(e=>`<path d="M${e.x} ${e.y} Q${(e.x+cx)/2} ${Math.min(e.y,cy)-20} ${cx} ${cy}" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 5" fill="none" opacity=".8"/>`).join('') : '';
+  let lit=0;
+  $('houses').innerHTML = ELDERS.map(e=>{
+    const w=well(e.id)/100; if (w>=.6) lit++;
+    const win=mix([60,52,60],[255,214,120],w), x=e.x, y=e.y;
+    return `<g class="house" data-e="${e.id}" tabindex="0" role="button" aria-label="${e.n[lang]}: ${Math.round(w*100)}">
+      ${w>.45?`<circle cx="${x}" cy="${y-10}" r="${20+w*26}" fill="url(#glow)" opacity="${(w-.3).toFixed(2)}"/>`:''}
+      <rect x="${x-20}" y="${y-22}" width="40" height="28" fill="#e9d9bd"/><polygon points="${x-25},${y-22} ${x},${y-40} ${x+25},${y-22}" fill="#8c4a3a"/>
+      <rect x="${x-12}" y="${y-15}" width="11" height="10" fill="${win}"/><rect x="${x+3}" y="${y-12}" width="9" height="18" fill="#6b4a3a"/>
+      <text x="${x}" y="${y-44}" font-size="17" text-anchor="middle" class="${w>=.6?'bob':''}">${e.face}</text>
+      <text x="${x}" y="${y+18}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${e.n[lang]}</text>
+      ${S.wishes[e.id]&&!S.over?`<text x="${x+16}" y="${y-48}" font-size="13" class="bob">⭐</text>`:''}
+      ${S.deltas&&S.deltas[e.id]?`<text x="${x+24}" y="${y-2}" class="delta" fill="${S.deltas[e.id]>0?'#9be8c0':'#ffb4a2'}">${S.deltas[e.id]>0?'▲':'▼'}${Math.abs(S.deltas[e.id])}</text>`:''}</g>`;
+  }).join('');
+  $('litCount').textContent = '🏮 '+t('lit',{n:lit});
+  $('van').setAttribute('transform', `translate(${70+ (S.week-1)*36} ${270 - (S.week-1)*2.6})`);
+  $('van').setAttribute('opacity', capacity().van>0?1:.3);
+}
+
+/* ================= MODALS ================= */
+let lastFocus;
+function openModal(html){ lastFocus=document.activeElement; $('dialog').innerHTML=html; $('modal').hidden=false; const b=$('dialog').querySelector('button'); b&&b.focus(); }
+function closeModal(){ $('modal').hidden=true; lastFocus&&lastFocus.focus&&lastFocus.focus(); }
+function showHow(){ openModal(`<h2 id="mTitle">${t('how')}</h2>${t('howBody')}<div class="endbar"><button class="primary" id="mOk">${t('letsGo')}</button></div>`); $('mOk').onclick=closeModal; }
+function showEvent(ev,msg,em){
+  const emTxt = em.length ? `<p style="color:var(--rose)"><b>🚑 ${em.map(id=>E[id].n[lang]).join(', ')}</b></p>` : '';
+  openModal(`<div class="mtop"><span class="big" aria-hidden="true">${ev.ico}</span><div><div class="hint">${lang==='en'?'Week '+(S.week-1):'第 '+(S.week-1)+' 週'}</div><h2 id="mTitle">${ev.n[lang]}</h2></div></div><p>${msg[lang]}</p>${emTxt}<div class="endbar"><button class="primary" id="mOk">${t('continue')}</button></div>`);
+  $('mOk').onclick=closeModal;
+}
+function showChoice(ev, before){
+  openModal(`<div class="mtop"><span class="big" aria-hidden="true">${ev.ico}</span><div><div class="hint">${t('yourCall')}</div><h2 id="mTitle">${ev.n[lang]}</h2></div></div><p>${ev.d[lang]}</p>
+    <div class="choices">${ev.choices.map((c,i)=>`<button class="choice" data-c="${i}" ${c.cost>S.budget?'disabled':''}>${c.l[lang]}</button>`).join('')}</div>`);
+  $('dialog').querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    const c=ev.choices[+b.dataset.c]; const m=c.run();
+    finishWeek(ev, {en:`<i>${c.l.en}.</i> ${m.en}`, zh:`<i>${c.l.zh}。</i>${m.zh}`}, before);
+  });
+}
+function showEnd(){
+  const fin=villageWell(), avg=Math.round(S.hist.reduce((a,b)=>a+b,0)/S.hist.length);
+  const score=Math.min(100, Math.max(0, Math.round(fin*0.6+avg*0.4 - S.emerg*3 + S.granted)));
+  const grade = score>=70?'A':score>=58?'B':score>=45?'C':score>=32?'D':'F';
+  const best=Math.max(score, +localStorage.getItem('silver-best')||0); localStorage.setItem('silver-best',best);
+  const title = score>=70?t('endTitleA'):score>=45?t('endTitleB'):t('endTitleC');
+  const fates = ELDERS.map(e=>{const w=well(e.id);
+    const txt = w>=60 ? e.good[lang] : w>=35 ? (lang==='en'?`${e.n.en} is getting by, but still has hard days.`:`${e.n.zh}還過得去，但仍有難熬的日子。`) : (lang==='en'?`${e.n.en} is struggling. Their window is often dark.`:`${e.n.zh}過得很辛苦，窗戶常常是暗的。`);
+    return `<div>${e.face} <b>${e.n[lang]}</b> (${w}) · ${txt}</div>`;}).join('');
+  openModal(`<div class="mtop"><div class="big" style="font-weight:900;color:${score>=58?'var(--teal)':score>=45?'var(--amber)':'var(--rose)'}">${grade}</div>
+    <div><h2 id="mTitle">${title}</h2><div class="hint">${t('score')} ${score} · ${t('best')} ${best} · ${t('emergencies')} ${S.emerg} · ⭐ ${t('wishes')} ${S.granted}</div></div></div>
+    <h3 style="margin:8px 0 4px;font-size:.95rem">${t('journey')}</h3>${chart()}
+    <h3 style="margin:12px 0 0;font-size:.95rem">${t('fates')}</h3><div class="fates">${fates}</div>
+    <p><b>${t('lesson')}:</b> ${score>=58?t('lessonA'):t('lessonC')}</p>
+    <div class="endbar"><button class="primary" id="mAgain">${t('playAgain')}</button><button class="ghost" id="mClose">✕</button></div>`);
+  $('mAgain').onclick=newGame; $('mClose').onclick=closeModal;
+}
+function chart(){
+  const W=620,H=170,p=26,n=S.hist.length-1, x=i=>p+i*(W-2*p)/n, y=v=>H-p-v*(H-2*p)/100;
+  const pts=S.hist.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Village wellbeing by week"><rect width="${W}" height="${H}" rx="12" fill="#fff6e6"/>
+   <line x1="${p}" x2="${W-p}" y1="${y(60)}" y2="${y(60)}" stroke="#2a9d8f" stroke-dasharray="4 4" opacity=".6"/>
+   <polygon points="${x(0)},${y(0)} ${pts} ${x(n)},${y(0)}" fill="#f2a541" opacity=".25"/><polyline points="${pts}" fill="none" stroke="#e76f51" stroke-width="3"/>
+   ${S.hist.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#e76f51"/><text x="${x(i)}" y="${H-8}" font-size="10" fill="#8a7a6e" text-anchor="middle">${i}</text>`).join('')}</svg>`;
+}
+
+/* ================= INPUT ================= */
+$('elders').addEventListener('click', ev=>{
+  const b=ev.target.closest('.act'); if(!b||b.disabled) return;
+  const s=S.plan[b.dataset.e], a=b.dataset.a;
+  s.has(a)?s.delete(a):s.add(a);
+  renderPlan(); drawScene();
+  const again=document.querySelector(`.act[data-e="${b.dataset.e}"][data-a="${a}"]`); again&&again.focus();
+});
+$('ups').addEventListener('click', ev=>{
+  const b=ev.target.closest('.up'); if(!b||b.disabled) return;
+  const p=PG[b.dataset.p]; S.budget-=p.cost; S.ups.add(p.id);
+  log('good', `${p.ico} ${lang==='en'?'Program launched':'方案啟動'}: <b>${p.n[lang]}</b>`);
+  render();
+});
+function focusElder(id){ const c=$('card-'+id); if(!c) return; c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'),1200); }
+$('houses').addEventListener('click', ev=>{ const g=ev.target.closest('.house'); g&&focusElder(g.dataset.e); });
+$('houses').addEventListener('keydown', ev=>{ if(ev.key==='Enter'||ev.key===' '){ const g=ev.target.closest('.house'); if(g){ev.preventDefault();focusElder(g.dataset.e);} } });
+$('endWeek').onclick=endWeek; $('restartBtn').onclick=newGame; $('howBtn').onclick=showHow;
+$('langBtn').onclick=()=>{ lang=lang==='en'?'zh':'en'; localStorage.setItem('silver-lang',lang); render(); };
+document.addEventListener('keydown', e=>{
+  if($('modal').hidden) return;
+  if(e.key==='Escape' && !S.choosing) closeModal();
+  if(e.key==='Tab'){ const f=[...$('dialog').querySelectorAll('button')]; if(!f.length) return; e.preventDefault(); const i=f.indexOf(document.activeElement); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus(); }
+});
+
+newGame();
+if(!localStorage.getItem('silver-seen')){ localStorage.setItem('silver-seen','1'); showHow(); }
+</script>
+</body>
+</html>

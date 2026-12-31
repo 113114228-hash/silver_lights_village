@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE:EARTH · Hualien 2050 | 花蓮 2050 氣候決策模擬</title>
+<meta name="description" content="A climate policy simulation: lead Hualien to net-zero by 2050 without leaving people behind.">
+<style>
+:root{
+  --bg:#0d1714; --panel:#14221e; --panel2:#1a2c27; --line:#2a4038; --ink:#e9f2ee; --mute:#9db3aa;
+  --good:#4fd18b; --bad:#ff7a6b; --warn:#ffc65c; --accent:#5ec8e5;
+  --em:#ff8f6b; --na:#4fd18b; --li:#ffc65c; --tr:#b59cff; --re:#5ec8e5;
+  font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d3a33 0,var(--bg) 60%);color:var(--ink);min-height:100vh;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.brand{flex:1;min-width:260px}
+.brand small{letter-spacing:.2em;color:var(--accent);font-weight:700;font-size:.72rem}
+.brand h1{margin:2px 0 0;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.2}
+.brand p{margin:4px 0 0;color:var(--mute);font-size:.92rem}
+.hbtns{display:flex;gap:8px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.ghost:hover{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+#scene{width:100%;height:auto;display:block;border-radius:12px;background:#0b1512}
+.timeline{display:flex;gap:4px;margin:12px 0 4px}
+.timeline span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.timeline span.done{background:var(--accent)}
+.timeline span.now{background:var(--warn)}
+.yearrow{display:flex;justify-content:space-between;align-items:baseline}
+.year{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.budget{font-size:1.05rem;color:var(--warn);font-weight:700}
+.stats{display:grid;gap:9px;margin-top:8px}
+.stat{display:grid;grid-template-columns:150px 1fr 46px;align-items:center;gap:10px;font-size:.9rem}
+.stat .bar{height:10px;background:#0c1613;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.stat .bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.stat .tip{color:var(--mute);font-size:.75rem;display:block;line-height:1.2}
+.goal{margin-top:10px;font-size:.85rem;color:var(--mute);background:var(--panel2);border-radius:10px;padding:8px 10px}
+.goal strong{color:var(--ink)}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.policy{position:relative;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+.policy:hover:not(:disabled){transform:translateY(-2px);border-color:#3f6a5c}
+.policy[aria-pressed="true"]{border-color:var(--accent);background:#173238}
+.policy:disabled{opacity:.45;cursor:not-allowed}
+.policy .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.policy .ico{font-size:1.5rem;line-height:1}
+.policy .cost{font-weight:800;color:var(--warn);white-space:nowrap}
+.policy .cost.earn{color:var(--good)}
+.policy h3{margin:0;font-size:.98rem}
+.policy p{margin:0;font-size:.8rem;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:.72rem;padding:2px 7px;border-radius:20px;font-weight:700;background:#0c1613}
+.chip.g{color:var(--good)}.chip.b{color:var(--bad)}.chip.d{color:var(--accent);border:1px dashed var(--accent)}
+.actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.primary{background:linear-gradient(135deg,#2bb673,#1d8fa8);border:0;border-radius:12px;padding:12px 18px;font-weight:800;color:#06130e}
+.primary:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+.hint{font-size:.82rem;color:var(--mute)}
+#log{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.entry{background:var(--panel2);border-left:3px solid var(--line);border-radius:8px;padding:7px 10px}
+.entry.ev{border-color:var(--warn)}.entry.bad{border-color:var(--bad)}.entry.good{border-color:var(--good)}
+.entry em{color:var(--mute);font-style:normal;font-size:.75rem;display:block}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.below{grid-template-columns:1fr}}
+.learn ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--mute)}
+.learn li{margin:4px 0}
+.learn b{color:var(--ink)}
+footer{margin:22px 0 8px;text-align:center;font-size:.78rem;color:var(--mute)}
+footer a{color:var(--accent)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,8,7,.78);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.dialog h2{margin:0 0 6px}
+.grade{font-size:3.4rem;font-weight:900;line-height:1}
+.endtop{display:flex;gap:18px;align-items:center;margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--mute);margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.event-ico{font-size:2.6rem}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.dialog{animation:pop .25s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <small>RE:EARTH · LAB 2.0</small>
+      <h1 data-i="title"></h1>
+      <p data-i="subtitle"></p>
+    </div>
+    <div class="hbtns">
+      <button class="ghost" id="langBtn" aria-label="Switch language">中文</button>
+      <button class="ghost" id="howBtn" data-i="how"></button>
+      <button class="ghost" id="restartBtn" data-i="restart"></button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Hualien view">
+      <h2><span data-i="viewTitle"></span><span id="sceneCaption"></span></h2>
+      <svg id="scene" viewBox="0 0 800 400" role="img" aria-labelledby="sceneDesc">
+        <desc id="sceneDesc">An illustrated view of Hualien: mountains in the west, a town in the valley, and the Pacific Ocean in the east. It changes as your policies take effect.</desc>
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop id="sky1" offset="0" stop-color="#7a8a8f"/><stop id="sky2" offset="1" stop-color="#c9b9a0"/></linearGradient>
+          <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop id="sea1" offset="0" stop-color="#4c6a73"/><stop id="sea2" offset="1" stop-color="#22363d"/></linearGradient>
+        </defs>
+        <rect width="800" height="400" fill="url(#skyG)"/>
+        <circle id="sun" cx="640" cy="80" r="34" fill="#ffe7a1"/>
+        <g id="clouds" fill="#fff" opacity=".5">
+          <ellipse cx="180" cy="70" rx="60" ry="16"/><ellipse cx="220" cy="62" rx="40" ry="14"/>
+          <ellipse cx="470" cy="50" rx="50" ry="12"/>
+        </g>
+        <polygon id="mtBack" points="0,250 70,120 140,190 210,95 300,200 370,140 450,260 0,260" fill="#6f6a55"/>
+        <polygon id="mtFront" points="0,290 60,180 130,240 200,160 280,250 340,210 420,290 0,290" fill="#7d7558"/>
+        <g id="trees"></g>
+        <g id="geo" opacity="0"><rect x="300" y="236" width="34" height="18" fill="#cfd8dc"/><path d="M305 236 q4 -16 0 -30 M317 236 q4 -18 0 -36 M329 236 q4 -14 0 -26" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></g>
+        <rect y="285" width="560" height="115" fill="#5d7a4a" id="valley"/>
+        <path d="M540 285 Q560 330 600 400 L800 400 L800 270 Q660 268 540 285Z" fill="url(#seaG)" id="sea"/>
+        <path d="M540 285 Q560 330 600 400 L586 400 Q548 330 528 285Z" fill="#d9c9a0"/>
+        <g id="trash" fill="#e8e8e8"></g>
+        <g id="mpa" opacity="0"><circle cx="690" cy="320" r="5" fill="#ffc65c"/><circle cx="740" cy="345" r="5" fill="#ffc65c"/><circle cx="650" cy="360" r="5" fill="#ffc65c"/><path d="M650 360 L690 320 L740 345" stroke="#ffc65c" stroke-dasharray="4 4" fill="none"/></g>
+        <g id="fish" opacity="0" fill="#9fe8ff"><path d="M700 380 l12 -5 l0 10z"/><path d="M760 310 l12 -5 l0 10z"/><path d="M620 330 l10 -4 l0 8z"/></g>
+        <g id="wind" opacity="0" stroke="#e9f2ee" stroke-width="3">
+          <line x1="700" y1="275" x2="700" y2="215"/><g class="rot" style="transform-origin:700px 215px"><line x1="700" y1="215" x2="700" y2="190"/><line x1="700" y1="215" x2="722" y2="228"/><line x1="700" y1="215" x2="678" y2="228"/></g>
+          <line x1="760" y1="278" x2="760" y2="225"/><g class="rot" style="transform-origin:760px 225px"><line x1="760" y1="225" x2="760" y2="203"/><line x1="760" y1="225" x2="779" y2="236"/><line x1="760" y1="225" x2="741" y2="236"/></g>
+        </g>
+        <g id="cement"><rect x="420" y="262" width="56" height="30" fill="#8a8a8a"/><rect x="455" y="215" width="12" height="50" fill="#777"/><g id="smoke" fill="#555"><circle cx="461" cy="200" r="10"/><circle cx="472" cy="182" r="14"/><circle cx="486" cy="160" r="18"/></g><path id="quarry" d="M380 250 L420 262 L410 230Z" fill="#c2b59b"/></g>
+        <g id="town"></g>
+        <g id="solar" opacity="0" fill="#2c4f7c" stroke="#8fb7e6" stroke-width="1"></g>
+        <g id="bus" opacity="0"><rect x="40" y="350" width="70" height="24" rx="5" fill="#4fd18b"/><rect x="46" y="354" width="56" height="9" fill="#d5f5e3"/><circle cx="56" cy="376" r="5" fill="#222"/><circle cx="96" cy="376" r="5" fill="#222"/></g>
+        <rect id="haze" width="800" height="400" fill="#7b6c5a" opacity=".35" pointer-events="none"/>
+      </svg>
+      <div class="timeline" id="timeline" aria-hidden="true"></div>
+      <div class="yearrow">
+        <div><span class="year" id="year">2026</span> <span class="hint" id="roundTxt"></span></div>
+        <div class="budget" id="budget"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="goal" id="goal"></div>
+    </section>
+
+    <section class="card" aria-label="Policy choices">
+      <h2><span data-i="handTitle"></span><span id="pickCount"></span></h2>
+      <div class="hand" id="hand"></div>
+      <div class="actions">
+        <button class="primary" id="advance"></button>
+        <span class="hint" id="advHint"></span>
+      </div>
+      <h2 style="margin-top:16px"><span data-i="logTitle"></span></h2>
+      <div id="log" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="below">
+    <section class="card learn">
+      <h2><span data-i="whyTitle"></span></h2>
+      <ul id="whyList"></ul>
+    </section>
+    <section class="card learn">
+      <h2><span data-i="actTitle"></span></h2>
+      <ul id="actList"></ul>
+    </section>
+  </div>
+
+  <footer>
+    <span data-i="footer"></span>
+    <a href="https://ethan113114107.github.io/re-earth/" target="_blank" rel="noopener">RE:EARTH 星球復甦實驗室</a>
+    · <a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">TCU BMD P101</a>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="dialog"></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = localStorage.getItem('reearth-lang') || 'en';
+
+/* ---------- text ---------- */
+const T = {
+  title:{en:'RE:EARTH · Hualien 2050',zh:'RE:EARTH · 花蓮 2050'},
+  subtitle:{en:'You are Hualien County\'s new climate planner. Cut emissions to net-zero by 2050 — without leaving fishers, farmers, or families behind.',zh:'你是花蓮縣新任氣候規劃師。在 2050 年前達成淨零排放——同時不讓漁民、農民與家庭被拋下。'},
+  how:{en:'How to play',zh:'玩法說明'}, restart:{en:'Restart',zh:'重新開始'},
+  viewTitle:{en:'Hualien, live view',zh:'花蓮即時景觀'},
+  handTitle:{en:'Policy proposals on your desk',zh:'桌上的政策提案'},
+  logTitle:{en:'County news feed',zh:'縣政新聞快報'},
+  whyTitle:{en:'Why this matters in real life',zh:'為什麼這在現實中很重要'},
+  actTitle:{en:'What you can do today',zh:'你今天就能做的事'},
+  footer:{en:'Educational simulation; numbers are simplified. Inspired by',zh:'教學模擬，數值經過簡化。靈感來自'},
+  em:{en:'CO₂ emissions',zh:'碳排放'}, na:{en:'Nature',zh:'自然生態'}, li:{en:'Livelihoods',zh:'在地生計'}, tr:{en:'Public trust',zh:'民眾信任'}, re:{en:'Disaster resilience',zh:'防災韌性'},
+  emTip:{en:'lower is better · 100 = 2025 level',zh:'越低越好 · 100 = 2025 年水準'},
+  naTip:{en:'forests, ocean, wildlife',zh:'森林、海洋、野生動物'}, liTip:{en:'jobs & income · funds your budget',zh:'就業與收入 · 影響預算'},
+  trTip:{en:'below 30 → council gridlock',zh:'低於 30 → 議會僵局'}, reTip:{en:'reduces typhoon & quake damage',zh:'降低颱風與地震損害'},
+  budget:{en:'Budget',zh:'預算'}, round:{en:'Term',zh:'任期'},
+  goal:{en:'<strong>Goal by 2050:</strong> CO₂ ≤ 20 (net-zero pathway) while keeping Livelihoods ≥ 50 and Trust ≥ 50. Each turn = 3 years.',zh:'<strong>2050 目標：</strong>碳排放 ≤ 20（淨零路徑），同時在地生計 ≥ 50、民眾信任 ≥ 50。每回合 = 3 年。'},
+  pick:{en:'Chosen',zh:'已選'},
+  advance:{en:'Enact & fast-forward 3 years ▶',zh:'通過政策，快轉 3 年 ▶'},
+  advHint0:{en:'Pick up to {n} policies (or none to save money).',zh:'最多選 {n} 項政策（也可不選以存錢）。'},
+  gridlock:{en:'⚠ Trust is low — council will only pass 1 policy.',zh:'⚠ 民眾信任過低——議會只會通過 1 項政策。'},
+  delayed:{en:'in {n} turn',zh:'{n} 回合後'},
+  earns:{en:'earns',zh:'收入'},
+  start:{en:'Welcome, planner. Hualien emits like it did in 2025, the coast is littered, and the 2024 earthquake left many buildings fragile. Your first proposals are on the desk.',zh:'歡迎上任，規劃師。花蓮的碳排仍維持 2025 年水準，海岸布滿垃圾，2024 年地震也讓許多建築仍顯脆弱。第一批提案已放在你桌上。'},
+  enacted:{en:'Council passed',zh:'議會通過'}, none:{en:'No new policies this term — budget saved.',zh:'本任期未推動新政策——保留預算。'},
+  drift:{en:'Background: the economy grew and the climate warmed a little more.',zh:'背景變化：經濟成長，氣候也更暖了一點。'},
+  income:{en:'Tax income',zh:'稅收'},
+  howBody:{en:`<p>Each turn you get a hand of <b>policy proposals</b>. Choose up to two you can afford, then fast-forward 3 years.</p>
+<ul><li><b>Every policy has trade-offs.</b> Closing a quarry cuts emissions fast but costs jobs and trust.</li>
+<li>Some effects arrive <b>later</b> (dashed chips). Fish stocks need years to recover.</li>
+<li>After each turn a <b>random event</b> may hit: typhoons, earthquakes, tourism booms. Resilience reduces damage.</li>
+<li>Your budget comes from <b>Livelihoods</b>: a struggling economy means less money for climate action.</li>
+<li>If <b>Trust</b> falls below 30, the council only passes one policy per turn.</li></ul>
+<p>Win by reaching CO₂ ≤ 20 in 2050 with Livelihoods and Trust ≥ 50. Can you get an A?</p>`,
+  zh:`<p>每回合你會拿到幾張<b>政策提案</b>。在預算內最多選兩項，然後快轉 3 年。</p>
+<ul><li><b>每項政策都有取捨。</b>關閉礦場能快速減碳，但會失去工作機會與民眾信任。</li>
+<li>有些效果會<b>延後</b>出現（虛線標籤），例如魚群需要數年才能恢復。</li>
+<li>每回合結束可能發生<b>隨機事件</b>：颱風、地震、觀光熱潮。防災韌性可降低損害。</li>
+<li>預算來自<b>在地生計</b>：經濟不好，就沒有錢推動氣候行動。</li>
+<li>若<b>民眾信任</b>低於 30，議會每回合只會通過一項政策。</li></ul>
+<p>2050 年碳排 ≤ 20，且生計與信任 ≥ 50 即獲勝。你能拿到 A 嗎？</p>`},
+  letsGo:{en:'Let\'s go',zh:'開始'}, continue:{en:'Continue',zh:'繼續'},
+  endWin:{en:'Hualien reached its net-zero pathway!',zh:'花蓮走上了淨零之路！'},
+  endHalf:{en:'Emissions fell — but people paid the price.',zh:'碳排下降了——但人們付出了代價。'},
+  endLose:{en:'2050 arrived before the transition did.',zh:'2050 年到了，轉型卻還沒完成。'},
+  score:{en:'Score',zh:'分數'}, best:{en:'Best',zh:'最佳'},
+  playAgain:{en:'Play again',zh:'再玩一次'},
+  journey:{en:'Your 24-year journey',zh:'你的 24 年歷程'},
+  lesson:{en:'Key lesson',zh:'關鍵啟示'},
+  lessonWin:{en:'A just transition works: you cut carbon while protecting jobs and keeping people on board.',zh:'公正轉型是可行的：你在減碳的同時保住了工作，也讓民眾一路支持。'},
+  lessonHalf:{en:'Cutting carbon fast without support for workers loses public trust, which makes every next step harder.',zh:'只顧快速減碳而忽略勞工，會失去民眾信任，讓下一步更難走。'},
+  lessonLose:{en:'Small, late steps were not enough. The biggest cuts come from energy and heavy industry, and they take years to pay off. Start early.',zh:'太少、太晚的行動不足以達標。最大的減量來自能源與重工業，而且需要多年才見效——要及早開始。'},
+  why:{en:[
+    '<b>Taiwan has committed to net-zero emissions by 2050</b>, and every county needs a local plan.',
+    '<b>Hualien is home to major cement and quarrying industries</b>, a hard-to-cut source of carbon and of local jobs.',
+    '<b>Typhoons and earthquakes</b> hit eastern Taiwan often. Climate change makes extreme rain worse, so resilience matters as much as cutting carbon.',
+    '<b>Ocean plastic</b> washes up on beaches like Qixingtan and hurts turtles, fish, and fishing incomes.',
+    '<b>A "just transition"</b> means protecting the workers and Indigenous communities who depend on today\'s economy.'],
+   zh:[
+    '<b>台灣已宣示 2050 淨零排放</b>，每個縣市都需要在地的轉型計畫。',
+    '<b>花蓮有大型水泥與礦業</b>，是難以減量的碳排來源，也是在地工作的來源。',
+    '<b>颱風與地震</b>經常侵襲東台灣；氣候變遷讓極端降雨更嚴重——韌性和減碳一樣重要。',
+    '<b>海洋塑膠</b>沖上七星潭等海灘，傷害海龜、魚類與漁民收入。',
+    '<b>「公正轉型」</b>代表要保護依賴現有經濟的勞工與原住民族社群。']},
+  act:{en:[
+    'Take the <b>bus or bike</b> to campus. Transport is a big share of household emissions.',
+    'Join a <b>beach cleanup</b> and carry a refillable bottle.',
+    'Buy <b>local, seasonal food</b> from Hualien farmers. It travels less and keeps money local.',
+    'Prepare a <b>typhoon/earthquake kit</b> and know your nearest shelter.',
+    'Share this simulation and <b>talk about trade-offs</b>. Good policy needs informed citizens.'],
+   zh:[
+    '搭<b>公車或騎腳踏車</b>上學——交通是家庭碳排的大宗。',
+    '參加<b>淨灘活動</b>，隨身攜帶環保水瓶。',
+    '購買花蓮農民的<b>在地當季食材</b>——運輸更少，錢也留在地方。',
+    '準備<b>颱風／地震避難包</b>，並熟悉最近的避難所。',
+    '分享這個模擬，<b>一起討論取捨</b>——好的政策需要知情的公民。']},
+};
+const t = (k, vars={}) => { let s = (T[k]||{})[lang] ?? k; for (const v in vars) s = s.replace('{'+v+'}', vars[v]); return s; };
+
+/* ---------- policies ---------- */
+// fx: immediate effects; later: [{in:turns, fx}]; once:false = can be repeated
+const POLICIES = [
+  {id:'solar',ico:'☀️',cost:18,once:false,fx:{em:-6,li:2},later:[{in:1,fx:{em:-4}}],
+   n:{en:'Rooftop solar on schools & farms',zh:'學校與農舍屋頂光電'},d:{en:'Panels on public roofs. Cheap, popular, adds up over time.',zh:'公有屋頂裝設太陽能板，便宜又受歡迎，效果逐年累積。'}},
+  {id:'geo',ico:'♨️',cost:30,fx:{na:-3,tr:-2},later:[{in:1,fx:{em:-16,li:3}}],
+   n:{en:'Geothermal power plant',zh:'地熱發電廠'},d:{en:'Uses Hualien\'s volcanic heat. Big cuts, but drilling worries locals.',zh:'利用花蓮地熱資源。減碳幅度大，但鑽探引起居民擔憂。'}},
+  {id:'wind',ico:'🌬️',cost:34,fx:{na:-2,li:3},later:[{in:1,fx:{em:-18}}],
+   n:{en:'Offshore wind farm',zh:'離岸風電場'},d:{en:'Strong Pacific winds. Expensive, but it creates port jobs.',zh:'太平洋強風資源。造價高，但能創造港口就業。'}},
+  {id:'bus',ico:'🚌',cost:15,fx:{em:-5,tr:5,li:2},
+   n:{en:'Better bus network',zh:'公車路網升級'},d:{en:'More routes and electric buses between towns, campuses, and the station.',zh:'增加鄉鎮、校園與車站間的路線，並改用電動公車。'}},
+  {id:'scooter',ico:'🛵',cost:14,fx:{em:-7,li:1,tr:2},
+   n:{en:'E-scooter battery swap',zh:'電動機車換電站'},d:{en:'Scooters are everywhere. Subsidize the switch from gas.',zh:'機車隨處可見，補助汽油車改用電動。'}},
+  {id:'ccs',ico:'🏭',cost:38,fx:{li:1},later:[{in:1,fx:{em:-20}}],
+   n:{en:'Carbon capture at cement plant',zh:'水泥廠碳捕捉'},d:{en:'Keeps cement jobs and traps CO₂, but costs a lot and takes time.',zh:'保留水泥業工作並捕捉二氧化碳，但成本高、需時間。'}},
+  {id:'quarry',ico:'⛏️',cost:6,fx:{em:-18,na:10,li:-16,tr:-12},
+   n:{en:'Close the limestone quarry',zh:'關閉石灰石礦場'},d:{en:'Fast and cheap for the climate, painful for hundreds of workers.',zh:'對氣候快速又便宜，對數百名勞工卻很痛苦。'}},
+  {id:'retrain',ico:'🧑‍🏭',cost:16,fx:{li:8,tr:7},
+   n:{en:'Just-transition job retraining',zh:'公正轉型職業培訓'},d:{en:'Train miners and drivers for solar, wind, and eco-tourism jobs.',zh:'協助礦工與司機轉職到光電、風電與生態旅遊產業。'}},
+  {id:'carbonfee',ico:'💰',cost:-22,fx:{em:-6,li:-4,tr:-5},
+   n:{en:'Carbon fee on big emitters',zh:'大型排放源碳費'},d:{en:'Polluters pay, and the county earns money. Businesses push back.',zh:'污染者付費，縣府增加收入，但企業會反彈。'}},
+  {id:'forest',ico:'🌲',cost:12,once:false,fx:{na:7,re:5,em:-2},
+   n:{en:'Replant landslide slopes',zh:'崩塌坡地造林'},d:{en:'Roots hold the soil during typhoons and trees store carbon.',zh:'樹根在颱風時固定土壤，樹木也能儲存碳。'}},
+  {id:'mpa',ico:'🐢',cost:10,fx:{na:8,li:-6,tr:-2},later:[{in:2,fx:{li:9,na:4}}],
+   n:{en:'Qixingtan marine protected area',zh:'七星潭海洋保護區'},d:{en:'Fishers lose grounds now; fish stocks recover in about 6 years.',zh:'漁民短期失去漁場；約 6 年後魚群恢復。'}},
+  {id:'plastic',ico:'🥤',cost:8,fx:{na:6,tr:3,li:-1},
+   n:{en:'Single-use plastic ban',zh:'一次性塑膠禁令'},d:{en:'Refill stations and beach cleanups. Small vendors adjust.',zh:'設置補水站並推動淨灘，小攤商需要調適。'}},
+  {id:'indig',ico:'🪶',cost:10,fx:{na:6,tr:8,re:3},
+   n:{en:'Indigenous forest co-management',zh:'原住民族共管森林'},d:{en:'Truku and Amis communities co-manage land with traditional knowledge.',zh:'太魯閣族與阿美族以傳統知識共同管理土地。'}},
+  {id:'organic',ico:'🌾',cost:12,fx:{na:5,em:-3,li:3},
+   n:{en:'Organic farming subsidies',zh:'有機農業補助'},d:{en:'Builds on the East Rift Valley\'s organic rice. Less fertilizer, healthier soil.',zh:'延續花東縱谷有機米優勢，減少化肥，土壤更健康。'}},
+  {id:'retrofit',ico:'🏠',cost:20,once:false,fx:{re:14,tr:4,li:2},
+   n:{en:'Quake & typhoon-proof retrofits',zh:'建築耐震防颱補強'},d:{en:'Strengthen old buildings and add shelters after lessons from 2024.',zh:'記取 2024 年教訓，補強老舊建築並增設避難所。'}},
+  {id:'eco',ico:'🧭',cost:12,fx:{li:9,na:-3,tr:2},
+   n:{en:'Eco-tourism certification',zh:'生態旅遊認證'},d:{en:'Taroko visitors spend more and stay longer. More crowds on trails.',zh:'太魯閣遊客停留更久、消費更多，步道也更擁擠。'}},
+  {id:'edu',ico:'📚',cost:6,once:false,fx:{tr:6,em:-1},
+   n:{en:'Climate education in schools',zh:'校園氣候教育'},d:{en:'Students bring ideas home. Slow, steady support for change.',zh:'學生把觀念帶回家，為改變累積穩定支持。'}},
+];
+const P = Object.fromEntries(POLICIES.map(p=>[p.id,p]));
+
+/* ---------- events ---------- */
+const EVENTS = [
+  {id:'typhoon',ico:'🌀',w:4,run:s=>{const dmg=Math.round(16*(1-s.re/120));return{li:-dmg,na:-3,tr:dmg>9?-4:0}},
+   n:{en:'Super typhoon makes landfall',zh:'強烈颱風登陸'},d:{en:'Floods and landslides hit the valley. Damage depends on resilience.',zh:'洪水與坡地崩塌重創縱谷。損害程度取決於防災韌性。'}},
+  {id:'quake',ico:'🌋',w:2,run:s=>{const dmg=Math.round(18*(1-s.re/110));return{li:-dmg,tr:dmg>10?-5:1}},
+   n:{en:'Strong earthquake',zh:'強烈地震'},d:{en:'Hualien sits on an active fault zone. Retrofitted buildings stand firm.',zh:'花蓮位於活躍斷層帶。補強過的建築屹立不搖。'}},
+  {id:'drought',ico:'🏜️',w:2,run:s=>({li:-5,na:-4}),
+   n:{en:'Spring drought',zh:'春季乾旱'},d:{en:'Rice paddies go dry and reservoirs run low.',zh:'稻田缺水，水庫水位偏低。'}},
+  {id:'tourism',ico:'📸',w:2,run:s=>({li:7,na:s.na>60?2:-4}),
+   n:{en:'Tourism boom',zh:'觀光熱潮'},d:{en:'Visitors flood in. Healthy nature attracts them; degraded nature suffers more.',zh:'遊客湧入。生態良好會吸引更多人；生態脆弱則承受更多壓力。'}},
+  {id:'grant',ico:'🏛️',w:2,run:s=>({$:25}),
+   n:{en:'Central government green grant',zh:'中央綠色補助'},d:{en:'Taipei rewards counties with net-zero plans. +25 budget.',zh:'中央獎勵提出淨零計畫的縣市，預算 +25。'}},
+  {id:'fish',ico:'🐟',w:2,run:s=>s.built.has('mpa')?{li:3,tr:2}:{li:-7,na:-4},
+   n:{en:'Fish stock crisis',zh:'漁獲危機'},d:{en:'Catches collapse along the coast. Protected areas soften the blow.',zh:'沿岸漁獲量驟減，海洋保護區能減緩衝擊。'}},
+  {id:'heat',ico:'🌡️',w:2,run:s=>({li:-3,tr:s.em>60?-6:-1}),
+   n:{en:'Record heatwave',zh:'破紀錄熱浪'},d:{en:'People demand faster climate action, especially if emissions are still high.',zh:'民眾要求加快氣候行動，碳排仍高時更是如此。'}},
+  {id:'calm',ico:'🌤️',w:3,run:s=>({}),
+   n:{en:'A quiet few years',zh:'平靜的幾年'},d:{en:'No major disasters. Your plans get to work.',zh:'沒有重大災害，政策順利推動。'}},
+];
+
+/* ---------- state ---------- */
+const TURNS = 8, START_YEAR = 2026;
+const STATS = ['em','na','li','tr','re'];
+let S;
+const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+const maxPicks = () => S.st.tr < 30 ? 1 : 2;
+
+function newGame(){
+  S = {turn:0, budget:60, st:{em:100,na:35,li:55,tr:50,re:25}, built:new Set(), pending:[], picks:[], hand:[], history:[], log:[], over:false};
+  S.history.push({...S.st});
+  dealHand();
+  addLog('start', t('start'));
+  $('modal').hidden = true;
+  render();
+}
+function dealHand(){
+  const pool = POLICIES.filter(p => p.once===false || !S.built.has(p.id));
+  const shuffled = pool.slice().sort(()=>Math.random()-.5);
+  S.hand = shuffled.slice(0,5).map(p=>p.id);
+  S.picks = [];
+}
+function apply(fx){
+  for (const k in fx){ if (k==='$') S.budget += fx[k]; else S.st[k] = clamp(S.st[k] + fx[k]); }
+}
+function fxText(fx){
+  return Object.entries(fx).filter(([,v])=>v).map(([k,v])=>k==='$'?`${t('budget')} ${v>0?'+':''}${v}`:`${t(k)} ${v>0?'+':''}${v}`).join(', ');
+}
+function addLog(kind, html, sub=''){
+  S.log.unshift({kind, html, sub, year: START_YEAR + S.turn*3});
+}
+
+function advance(){
+  if (S.over) return;
+  const year = START_YEAR + S.turn*3;
+  // 1. enact
+  if (S.picks.length){
+    for (const id of S.picks){
+      const p = P[id];
+      S.budget -= p.cost; apply(p.fx); S.built.add(id);
+      (p.later||[]).forEach(l => S.pending.push({at:S.turn + l.in, fx:l.fx, id}));
+      addLog('good', `${p.ico} ${t('enacted')}: <b>${p.n[lang]}</b>`, fxText(p.fx));
+    }
+  } else addLog('', t('none'));
+  // 2. background drift (growth + warming)
+  apply({em:2, na:-2, re:-3});
+  S.turn++;
+  // 3. delayed effects
+  S.pending = S.pending.filter(x => {
+    if (x.at <= S.turn){ apply(x.fx); addLog('good', `⏳ ${P[x.id].ico} <b>${P[x.id].n[lang]}</b>`, fxText(x.fx)); return false; }
+    return true;
+  });
+  // 4. random event
+  const ev = pickEvent();
+  const efx = ev.run({...S.st, built:S.built});
+  apply(efx);
+  const bad = Object.entries(efx).some(([k,v]) => k!=='em' && v<0);
+  addLog(bad?'bad':'ev', `${ev.ico} <b>${ev.n[lang]}</b> — ${ev.d[lang]}`, fxText(efx));
+  // 5. income
+  const inc = Math.round(24 + S.st.li*0.35);
+  S.budget += inc;
+  addLog('', `💵 ${t('income')} +${inc}`, t('drift'));
+  S.history.push({...S.st});
+  if (S.turn >= TURNS){ S.over = true; render(); return showEnd(); }
+  dealHand();
+  render();
+  showEvent(ev, efx);
+}
+function pickEvent(){
+  const total = EVENTS.reduce((a,e)=>a+e.w,0);
+  let r = Math.random()*total;
+  for (const e of EVENTS){ if ((r -= e.w) < 0) return e; }
+  return EVENTS[0];
+}
+
+/* ---------- rendering ---------- */
+const COLORS = {em:'var(--em)',na:'var(--na)',li:'var(--li)',tr:'var(--tr)',re:'var(--re)'};
+function render(){
+  document.documentElement.lang = lang==='zh'?'zh-Hant':'en';
+  document.querySelectorAll('[data-i]').forEach(el => el.innerHTML = t(el.dataset.i));
+  $('langBtn').textContent = lang==='en' ? '中文' : 'English';
+  $('year').textContent = START_YEAR + S.turn*3;
+  $('roundTxt').textContent = S.over ? '' : `${t('round')} ${S.turn+1} / ${TURNS}`;
+  $('budget').textContent = `🪙 ${t('budget')}: ${S.budget}`;
+  $('timeline').innerHTML = Array.from({length:TURNS},(_,i)=>`<span class="${i<S.turn?'done':i===S.turn?'now':''}"></span>`).join('');
+  $('stats').innerHTML = STATS.map(k=>`<div class="stat"><span>${t(k)}<span class="tip">${t(k+'Tip')}</span></span><div class="bar"><i style="width:${S.st[k]}%;background:${COLORS[k]}"></i></div><b>${S.st[k]}</b></div>`).join('');
+  $('goal').innerHTML = t('goal');
+  renderHand();
+  $('log').innerHTML = S.log.map(e=>`<div class="entry ${e.kind}"><em>${e.year}</em>${e.html}${e.sub?`<em>${e.sub}</em>`:''}</div>`).join('');
+  $('whyList').innerHTML = T.why[lang].map(x=>`<li>${x}</li>`).join('');
+  $('actList').innerHTML = T.act[lang].map(x=>`<li>${x}</li>`).join('');
+  drawScene();
+}
+function chip(k,v,later){
+  const good = k==='em' ? v<0 : v>0;
+  return `<span class="chip ${later?'d':good?'g':'b'}">${t(k)} ${v>0?'+':''}${v}${later?` · ${t('delayed',{n:later})}`:''}</span>`;
+}
+function renderHand(){
+  const spent = S.picks.reduce((a,id)=>a+P[id].cost,0);
+  const left = S.budget - spent;
+  const mp = maxPicks();
+  $('hand').innerHTML = S.hand.map(id=>{
+    const p = P[id], on = S.picks.includes(id);
+    const can = on || (!S.over && S.picks.length < mp && p.cost <= left);
+    const chips = Object.entries(p.fx).map(([k,v])=>chip(k,v)).join('') + (p.later||[]).flatMap(l=>Object.entries(l.fx).map(([k,v])=>chip(k,v,l.in))).join('');
+    return `<button class="policy" data-id="${id}" aria-pressed="${on}" ${can?'':'disabled'}>
+      <div class="top"><span class="ico" aria-hidden="true">${p.ico}</span><span class="cost ${p.cost<0?'earn':''}">${p.cost<0?`+${-p.cost} ${t('earns')}`:`🪙 ${p.cost}`}</span></div>
+      <h3>${p.n[lang]}</h3><p>${p.d[lang]}</p><div class="chips">${chips}</div></button>`;
+  }).join('');
+  $('pickCount').textContent = `${t('pick')} ${S.picks.length}/${mp} · 🪙 ${left}`;
+  $('advance').textContent = t('advance');
+  $('advance').disabled = S.over;
+  $('advHint').textContent = S.st.tr < 30 ? t('gridlock') : t('advHint0',{n:mp});
+}
+
+/* ---------- scene ---------- */
+const mix = (a,b,x) => '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*Math.max(0,Math.min(1,x))).toString(16).padStart(2,'0')).join('');
+const treeSpots = Array.from({length:46},(_,i)=>{const x=10+Math.random()*420, y=150+Math.random()*130; return {x, y:Math.max(y, 120+Math.abs(x-210)*0.3)};}).sort((a,b)=>a.y-b.y);
+const houseSpots = Array.from({length:14},(_,i)=>({x:150+i*27+(i%3)*4, y:300+(i%2)*22, h:14+(i*7)%12}));
+const trashSpots = Array.from({length:12},()=>({x:560+Math.random()*220, y:285+Math.random()*100}));
+function drawScene(){
+  const {em,na,li,re} = S.st;
+  const clean = 1 - em/100, green = na/100;
+  $('sky1').setAttribute('stop-color', mix([122,128,128],[70,150,220],clean));
+  $('sky2').setAttribute('stop-color', mix([201,170,140],[190,228,245],clean));
+  $('haze').setAttribute('opacity', (em/100*0.4).toFixed(2));
+  $('sun').setAttribute('fill', mix([230,190,140],[255,240,170],clean));
+  $('mtBack').setAttribute('fill', mix([120,108,85],[46,110,72],green));
+  $('mtFront').setAttribute('fill', mix([130,118,88],[58,138,80],green));
+  $('valley').setAttribute('fill', mix([128,130,90],[96,170,90],green));
+  $('sea1').setAttribute('stop-color', mix([76,100,105],[40,170,200],green));
+  $('sea2').setAttribute('stop-color', mix([34,52,58],[16,80,120],green));
+  const nt = Math.round(treeSpots.length * Math.max(0.08, green));
+  $('trees').innerHTML = treeSpots.slice(0,nt).map(p=>`<path d="M${p.x} ${p.y} l7 16 h-14z" fill="#2f7d4f"/>`).join('');
+  const nh = Math.max(4, Math.round(houseSpots.length * li/100));
+  $('town').innerHTML = houseSpots.slice(0,nh).map(h=>`<rect x="${h.x}" y="${h.y-h.h}" width="20" height="${h.h}" fill="${re>55?'#e7dcc8':'#b9a88f'}" stroke="${re>55?'#5ec8e5':'none'}"/><rect x="${h.x+6}" y="${h.y-h.h+4}" width="6" height="5" fill="#ffe38a"/>`).join('');
+  const plastic = S.built.has('plastic') ? 0 : Math.round(trashSpots.length*(1-green));
+  $('trash').innerHTML = trashSpots.slice(0,plastic).map(p=>`<rect x="${p.x}" y="${p.y}" width="5" height="3" transform="rotate(${p.x%40} ${p.x} ${p.y})"/>`).join('');
+  const show = (id,on) => $(id).setAttribute('opacity', on?1:0);
+  show('geo', S.built.has('geo')); show('wind', S.built.has('wind')); show('bus', S.built.has('bus'));
+  show('mpa', S.built.has('mpa')); $('fish').setAttribute('opacity', (green*0.9).toFixed(2));
+  const solarN = S.built.has('solar') ? Math.min(nh, 8) : 0;
+  $('solar').innerHTML = houseSpots.slice(0,solarN).map(h=>`<rect x="${h.x+1}" y="${h.y-h.h-5}" width="18" height="5"/>`).join('');
+  $('solar').setAttribute('opacity', solarN?1:0);
+  const closed = S.built.has('quarry');
+  $('cement').setAttribute('opacity', closed ? .25 : 1);
+  $('smoke').setAttribute('opacity', closed ? 0 : S.built.has('ccs') ? .15 : .8);
+  $('sceneCaption').textContent = `CO₂ ${em} · 🌲 ${na}`;
+  document.querySelectorAll('#wind .rot').forEach(g => g.style.animation = reduced ? 'none' : 'spin 3s linear infinite');
+}
+const style = document.createElement('style'); style.textContent='@keyframes spin{to{transform:rotate(360deg)}}'; document.head.appendChild(style);
+
+/* ---------- modals ---------- */
+let lastFocus;
+function openModal(html){
+  lastFocus = document.activeElement;
+  $('dialog').innerHTML = html;
+  $('modal').hidden = false;
+  const b = $('dialog').querySelector('button'); b && b.focus();
+}
+function closeModal(){ $('modal').hidden = true; lastFocus && lastFocus.focus && lastFocus.focus(); }
+function showHow(){
+  openModal(`<h2 id="mTitle">${t('how')}</h2>${t('howBody')}<div class="actions"><button class="primary" id="mOk">${t('letsGo')}</button></div>`);
+  $('mOk').onclick = closeModal;
+}
+function showEvent(ev, efx){
+  const chips = Object.entries(efx).filter(([,v])=>v).map(([k,v])=>k==='$'?`<span class="chip g">${t('budget')} +${v}</span>`:chip(k,v)).join('');
+  openModal(`<div class="endtop"><span class="event-ico" aria-hidden="true">${ev.ico}</span><div><div class="hint">${START_YEAR+S.turn*3}</div><h2 id="mTitle">${ev.n[lang]}</h2></div></div><p>${ev.d[lang]}</p><div class="chips">${chips||'—'}</div><div class="actions"><button class="primary" id="mOk">${t('continue')}</button></div>`);
+  $('mOk').onclick = closeModal;
+}
+function showEnd(){
+  const s = S.st;
+  const score = Math.round((100-s.em)*0.4 + s.na*0.15 + s.li*0.2 + s.tr*0.15 + s.re*0.1);
+  const win = s.em <= 20 && s.li >= 50 && s.tr >= 50;
+  const half = s.em <= 35;
+  const grade = win ? (score>=75?'A':'B') : half ? 'C' : score>=40 ? 'D' : 'F';
+  const best = Math.max(score, +localStorage.getItem('reearth-best')||0);
+  localStorage.setItem('reearth-best', best);
+  const title = win ? t('endWin') : half ? t('endHalf') : t('endLose');
+  const lesson = win ? t('lessonWin') : half ? t('lessonHalf') : t('lessonLose');
+  openModal(`<div class="endtop"><div class="grade" style="color:${win?'var(--good)':half?'var(--warn)':'var(--bad)'}">${grade}</div>
+    <div><h2 id="mTitle">${title}</h2><div class="hint">${t('score')} ${score} · ${t('best')} ${best}</div></div></div>
+    <h3 style="margin:10px 0 0;font-size:.95rem">${t('journey')}</h3>${chartSVG()}
+    <div class="legend">${STATS.map(k=>`<span><i style="background:${COLORS[k]}"></i>${t(k)} ${s[k]}</span>`).join('')}</div>
+    <p><b>${t('lesson')}:</b> ${lesson}</p>
+    <div class="actions"><button class="primary" id="mAgain">${t('playAgain')}</button><button class="ghost" id="mClose">✕</button></div>`);
+  $('mAgain').onclick = newGame; $('mClose').onclick = closeModal;
+}
+function chartSVG(){
+  const W=640,H=200,pad=28, n=S.history.length-1;
+  const x = i => pad + i*(W-pad*2)/n, y = v => H-pad - v*(H-pad*2)/100;
+  const lines = STATS.map(k=>`<polyline fill="none" stroke="${COLORS[k]}" stroke-width="${k==='em'?3.5:2}" points="${S.history.map((h,i)=>`${x(i)},${y(h[k])}`).join(' ')}"/>`).join('');
+  const goalLine = `<line x1="${pad}" x2="${W-pad}" y1="${y(20)}" y2="${y(20)}" stroke="var(--em)" stroke-dasharray="5 5" opacity=".6"/><text x="${W-pad}" y="${y(20)-4}" fill="var(--em)" font-size="11" text-anchor="end">net-zero target</text>`;
+  const ticks = S.history.map((_,i)=>`<text x="${x(i)}" y="${H-8}" fill="#9db3aa" font-size="10" text-anchor="middle">${START_YEAR+i*3}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Chart of all indicators from 2026 to 2050"><rect width="${W}" height="${H}" fill="#0c1613" rx="10"/>${goalLine}${lines}${ticks}</svg>`;
+}
+
+/* ---------- events ---------- */
+$('hand').addEventListener('click', e => {
+  const b = e.target.closest('.policy'); if (!b || b.disabled) return;
+  const id = b.dataset.id;
+  S.picks = S.picks.includes(id) ? S.picks.filter(x=>x!==id) : [...S.picks, id];
+  renderHand();
+  const again = $('hand').querySelector(`[data-id="${id}"]`); again && again.focus();
+});
+$('advance').onclick = advance;
+$('restartBtn').onclick = newGame;
+$('howBtn').onclick = showHow;
+$('langBtn').onclick = () => { lang = lang==='en'?'zh':'en'; localStorage.setItem('reearth-lang', lang); render(); };
+document.addEventListener('keydown', e => {
+  if ($('modal').hidden) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Tab'){ const f=[...$('dialog').querySelectorAll('button')]; if(!f.length) return; const i=f.indexOf(document.activeElement); e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus(); }
+});
+
+newGame();
+if (!localStorage.getItem('reearth-seen')){ localStorage.setItem('reearth-seen','1'); showHow(); }
+</script>
+</body>
+</html>
